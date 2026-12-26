@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-green: #6caf46;
+  --color-charcoal: #434247;
+  --color-ink: #1e1d21;
+  --color-deep: #3a7420;
+  --color-line: #d9dcd6;
+  --color-error: #a3261a;
+  --font-display: var(--font-montserrat), sans-serif;
+  --font-sans: var(--font-source-sans), sans-serif;
+}
+
+@layer base {
+  /* The header is always in view: focusing its links must not scroll the page. */
+  header :is(a, button) { scroll-margin-top: -5.5rem; }
+  html { scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper font-sans text-lg leading-[1.5] text-charcoal antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold text-ink; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
+  p, dd { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  ::selection { background: var(--color-green); color: var(--color-ink); }
+  @media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 96rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
+  /* 12 = 3 + 4 + 5 */
+  .grid-345 { display: grid; column-gap: 1.5rem; }
+  @media (min-width: 64rem) { .grid-345 { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+
+  .text-huge { font-size: clamp(2.6rem, 7.4vw, 7.6rem); line-height: 0.96; letter-spacing: -0.045em; }
+  .text-title { font-size: clamp(2.2rem, 5vw, 5rem); }
+  .text-name { font-size: clamp(1.75rem, 3.1vw, 3rem); }
+
+  .link { @apply text-deep underline decoration-2 underline-offset-4 hover:decoration-4; }
+
+  /* A button is a tile: it has a side, and it goes down when pressed. */
+  .tile-button {
+    --side: 0.4rem;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center bg-deep px-6 py-3 text-center font-display text-base font-semibold text-paper;
+    box-shadow: 0 var(--side) 0 #26500f;
+    transition: transform 0.14s, box-shadow 0.14s;
+  }
+  .tile-button:hover { --side: 0.6rem; transform: translateY(-0.2rem); }
+  .tile-button:active { --side: 0.1rem; transform: translateY(0.3rem); }
+  .tile-button[data-plain] { @apply bg-paper text-ink; box-shadow: 0 var(--side) 0 var(--color-line), inset 0 0 0 2px var(--color-line); }
+  .tile-button:disabled { --side: 0.1rem; transform: translateY(0.3rem); cursor: progress; }
+
+  .field { @apply block w-full border-2 border-[#7d8279] bg-paper px-3 py-2.5 text-lg text-ink; }
+  .field[aria-invalid="true"] { @apply border-error; }
+
+  /* Partner choice works with radio buttons alone, no script needed. */
+  .partner-panel { display: none; }
+  .partners:has(#p-institute:checked) [data-panel="institute"],
+  .partners:has(#p-university:checked) [data-panel="university"],
+  .partners:has(#p-language:checked) [data-panel="language"],
+  .partners:has(#p-publisher:checked) [data-panel="publisher"],
+  .partners:has(#p-employer:checked) [data-panel="employer"] { display: block; }
+
+  /* A sector button is a tile too. */
+  .sector-choice {
+    --side: 0.3rem;
+    @apply flex cursor-pointer items-center gap-2 bg-paper py-1.5 pl-1.5 pr-1.5 font-display text-[0.85rem] font-semibold leading-tight tracking-tight text-ink lg:gap-3 lg:text-[1.05rem] lg:leading-tight;
+    box-shadow: 0 var(--side) 0 var(--color-line), inset 0 0 0 2px var(--color-line);
+    transition: transform 0.14s, box-shadow 0.14s;
+  }
+  .sector-choice:hover { --side: 0.5rem; transform: translateY(-0.2rem); }
+  .sector-choice:has(:checked) { --side: 0.05rem; transform: translateY(0.25rem); box-shadow: 0 var(--side) 0 #26500f, inset 0 0 0 3px var(--color-deep); }
+  .sector-choice:has(:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  .sectors-close { visibility: hidden; }
+  .sectors:has(input:checked) .sectors-close { visibility: visible; }
+  /* Photographs stand on the page, behind the canvas: the tiles and their shadows fall in front of them. */
+  .photo { position: relative; z-index: -20; object-fit: cover; max-width: none; }
+  .framed { display: grid; }
+  .framed > * { grid-area: 1 / 1; }
+  .framed > img:not(.photo) { height: auto; }
+  .sector-photo { position: absolute; left: calc(-1 * clamp(1.25rem, 5vw, 4.5rem)); right: 0; top: 1%; width: calc(100% + clamp(1.25rem, 5vw, 4.5rem)); height: 98%; opacity: 0; filter: blur(1.5px); clip-path: inset(3px); transition: opacity 0.5s, scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); scale: 1.06; }
+  .sectors:has(#s-construction:checked) .sector-photo-construction, .sectors:has(#s-healthcare:checked) .sector-photo-healthcare, .sectors:has(#s-engineering:checked) .sector-photo-engineering,
+  .sectors:has(#s-hospitality:checked) .sector-photo-hospitality, .sectors:has(#s-textile:checked) .sector-photo-textile, .sectors:has(#s-agriculture:checked) .sector-photo-agriculture { opacity: 1; scale: 1; }
+
+  @media (min-width: 64rem) { .flight-pin::before { left: -14vw; } .sector-photo { left: 0; width: 100%; } }
+
+  .motion-toggle { display: none; position: fixed; right: 1rem; bottom: 1rem; z-index: 30; width: 2.75rem; height: 2.75rem; cursor: pointer; place-items: center; background: var(--color-paper); color: var(--color-ink); box-shadow: 0 0.2rem 0 var(--color-line), inset 0 0 0 2px var(--color-line); }
+  .motion-toggle:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  .if-paused, [data-motion="off"] .if-moving { display: none; }
+  [data-motion="off"] .if-paused { display: inline; }
+
+  /* The sky and its weather */
+  .flight { position: relative; }
+  .flight-pin { position: relative; overflow: clip; }
+  /* Morning haze behind the words, so they read on any part of the sky. */
+  .flight-pin::before { content: ""; position: absolute; z-index: -1; left: -45vw; top: 0; width: max(80vw, 58rem); height: 82vh; background: radial-gradient(closest-side, rgb(255 255 255 / 0.88) 35%, transparent); transition: opacity 0.4s; }
+  .sky { position: absolute; inset: 0; z-index: -20; overflow: hidden; }
+  .sky::after { content: ""; position: absolute; inset: 70% 0 0; background: linear-gradient(transparent, var(--color-paper)); }
+  .sky .photo { position: absolute; left: -4%; top: -4%; width: 116%; height: 116%; z-index: auto; object-position: 50% 30%; translate: calc(var(--along, 0) * -10%) calc(var(--along, 0) * -6%); }
+  .cloud { --tile: calc(var(--tall) * 2.5); position: absolute; left: 0; height: var(--tall); width: calc(100vw + var(--tile)); background: url(/photos/cloud.webp) repeat-x; background-size: auto 100%; }
+  .cloud-far { --tall: 60vh; top: 36%; opacity: 0.5; }
+  /* Drifts only with 3D, where the pause button is. */
+  [data-scenes] .cloud { animation: drift 80s linear infinite; }
+  [data-motion="off"] .cloud { animation-play-state: paused; }
+  .cloud-near { display: none; }
+  .sector-still { display: none; }
+  .sectors:not(:has(input:checked)) .sector-still:nth-child(1),
+  .sectors:has(#s-construction:checked) .sector-still:nth-child(2),
+  .sectors:has(#s-healthcare:checked) .sector-still:nth-child(3),
+  .sectors:has(#s-engineering:checked) .sector-still:nth-child(4),
+  .sectors:has(#s-hospitality:checked) .sector-still:nth-child(5),
+  .sectors:has(#s-textile:checked) .sector-still:nth-child(6),
+  .sectors:has(#s-agriculture:checked) .sector-still:nth-child(7) { display: block; }
+  .theorem-slot, .flight-route { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Intro: the header logo draws itself large, then goes home ---------- */
+
+.intro-line, .intro-cuts { display: none; }
+.stage { visibility: hidden; }
+[data-stage] .stage { visibility: visible; }
+
+[data-intro] {
+  --home: 1600ms;
+  --swing: 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  .brand { pointer-events: none; }
+  .brand svg { transform-origin: 0 0; animation: intro-home 800ms cubic-bezier(0.35, 0, 0.1, 1) var(--home) both; }
+  .intro-line { display: block; fill: none; stroke: var(--color-charcoal); stroke-width: 1.6; stroke-dasharray: 1; animation: intro-draw 380ms ease-in-out both, intro-out 250ms 1050ms forwards; }
+  /* Squares turn on the side they share with the triangle, seen straight on. */
+  .logo-a { transform-origin: 162px 230.25px; animation: intro-swing-a var(--swing) 260ms both; }
+  .logo-b { transform-origin: 162px 304.5px; animation: intro-swing-b var(--swing) 340ms both; }
+  .logo-c { transform-origin: 203.5px 256px; animation: intro-swing-c var(--swing) 460ms both; }
+  .intro-cuts { display: block; animation: intro-out 1ms 1300ms forwards; }
+  .intro-ring { fill: none; stroke: #fff; stroke-width: 22; stroke-linejoin: miter; stroke-linecap: square; stroke-dasharray: 1; animation: intro-draw 340ms ease-in-out 800ms both; }
+  .intro-hole { transform-origin: 276.5px 257px; animation: intro-grow 200ms ease-out 1000ms both; }
+  .logo-word { animation: intro-word 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 1100ms both; }
+  .intro-still { animation: intro-show 500ms var(--home) both; }
+}
+[data-stage] .intro-still { visibility: hidden; }
+[data-stage-next] .intro-still { opacity: 0; animation: none !important; }
+
+:root { --intro: translate(0vw, 17svh) scale(1.55); }
+@media (min-width: 24rem) { :root { --intro: translate(0vw, 17svh) scale(1.95); } }
+@media (min-width: 40rem) { :root { --intro: translate(6vw, 17svh) scale(2.8); } }
+@media (min-width: 64rem) { :root { --intro: translate(32vw, 14svh) scale(2.8); } }
+@media (min-width: 80rem) { :root { --intro: translate(30vw, 14svh) scale(3.6); } }
+@media (min-width: 110rem) { :root { --intro: translate(26vw, 15svh) scale(4.4); } }
+
+@keyframes intro-home { from { transform: var(--intro); } }
+@keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-show { from { opacity: 0; } }
+@keyframes intro-grow { from { transform: scale(0); } }
+@keyframes intro-word { from { transform: translateX(-705px); } }
+@keyframes intro-swing-a { from { transform: rotate(35.4deg) scaleX(0) rotate(-35.4deg); } to { transform: rotate(35.4deg) scaleX(1) rotate(-35.4deg); } }
+@keyframes intro-swing-b { from { transform: rotate(35.4deg) scaleY(0) rotate(-35.4deg); } to { transform: rotate(35.4deg) scaleY(1) rotate(-35.4deg); } }
+@keyframes intro-swing-c { from { transform: scaleX(0); } }
+
+/* ---------- With 3D: pinned scenes. Set by stage/director.ts once the tiles are ready ---------- */
+
+[data-scenes] {
+  img[data-scene], .sector-still, .theorem-still, .gateway-still, .flight-still, [data-scene="contact"] svg { visibility: hidden; }
+  .theorem-pin, .gateway-pin, .flight-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .theorem-still, .gateway-still, .flight-still { display: none; }
+
+  /* Theorem: the equation on the left, the proof on the right */
+  .theorem { height: 480svh; }
+  .theorem-head { min-height: 60svh; align-content: center; }
+  .theorem-pin {
+    --u: min(8.4vw, (100svh - 14.5rem) / 10.4);
+    padding-block: 5rem 1.5rem; display: grid; align-content: center; justify-items: center;
+  }
+  .theorem-slot { display: block; position: relative; grid-row: 1; width: calc(11 * var(--u)); height: calc(10.2 * var(--u)); }
+  .theorem-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--color-charcoal); stroke-width: 0.035; transition: opacity 0.4s; }
+  .theorem-slot span {
+    position: absolute; translate: -50% -50%; white-space: nowrap; color: var(--color-ink);
+    font: 600 calc(0.52 * var(--u)) / 1 var(--font-display); letter-spacing: -0.03em; opacity: 0; transition: opacity 0.3s;
+  }
+  .theorem-slot span:nth-of-type(1) { left: 27.5%; top: 29.4%; }
+  .theorem-slot span:nth-of-type(2) { left: 33.9%; top: 77.5%; }
+  .theorem-slot span:nth-of-type(3) { left: 54.8%; top: 50%; font-size: calc(0.66 * var(--u)); }
+  .theorem[data-beat="1"] .theorem-slot span:nth-of-type(1),
+  .theorem[data-beat="2"] .theorem-slot span:nth-of-type(-n + 2),
+  .theorem[data-beat="4"] .theorem-slot span:nth-of-type(3) { opacity: 1; }
+  .theorem-beats { grid-row: 2; display: grid; grid-template-columns: 1fr; width: 100%; gap: 0; align-items: start; }
+  .theorem-beats li { grid-area: 1 / 1; display: block; height: auto; opacity: 0; }
+  .theorem[data-beat] .theorem-beats li { transition: opacity 0.3s; }
+  .theorem-text { min-height: 0; padding: 0.75rem 0 0; }
+  .theorem-text h3 { font-size: clamp(2.1rem, 3.6vw, 3.6rem); }
+  .theorem-text p { font-size: 1.25rem; max-width: 28rem; }
+  .theorem[data-beat="1"] li:nth-child(1), .theorem[data-beat="2"] li:nth-child(2), .theorem[data-beat="3"] li:nth-child(3), .theorem[data-beat="4"] li:nth-child(3) { opacity: 1; }
+
+  /* Gateway: signs on the gateways */
+  .gateway { height: 640svh; background: none; }
+  .gateway-pin { display: block; padding-block: 0; }
+  .gateway-head { position: absolute; bottom: 9svh; max-width: 44rem; }
+  .gateway-stages { margin: 0; padding: 0; }
+  .gateway-stages li {
+    position: absolute; top: calc(4.5rem + min(86vw, 40svh) + 1.25rem); left: clamp(1.25rem, 5vw, 4.5rem); right: clamp(1.25rem, 5vw, 4.5rem);
+    margin: 0; grid-template-columns: 3rem 1fr; opacity: 0; transform-origin: 50% 0; will-change: transform, opacity;
+  }
+  .gateway-number { font-size: 3.4rem; }
+  .gateway-stages p { font-size: 1.125rem; line-height: 1.4; margin-top: 0.6rem; }
+
+  /* Flight: one route across the screen */
+  .flight { height: 300svh; margin-top: -45svh; position: relative; }
+  .flight-pin { display: block; padding-block: 7rem 0; }
+  .sky { position: fixed; }
+  .cloud-near { --tall: 44vh; display: block; top: 57%; opacity: 0.5; animation-duration: 26s; }
+  .flight-text, .flight-to { transition: opacity 0.4s; }
+  .flight[data-open="false"] :is(.flight-text, .flight-to, .cloud-near) { opacity: 0; }
+  .flight[data-open="false"] .flight-pin::before { opacity: 0; }
+  .flight-route { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .flight-route svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-linecap: round; stroke-width: 11; stroke-opacity: 0.28; }
+  .flight-route path:nth-child(n + 3) { stroke-width: 4; stroke-opacity: 0.6; }
+  .flight-route span { position: absolute; font: 600 1.25rem / 1 var(--font-display); letter-spacing: -0.02em; color: var(--color-ink); background: var(--color-paper); padding: 0.7rem 0.9rem 0.7rem 2.2rem; }
+  .flight-route span::before { content: ""; left: 0.9rem; top: 0.95rem; position: absolute; width: 0.7rem; height: 0.7rem; background: var(--color-green); box-shadow: 0.15rem 0.15rem 0 #26500f; }
+  .flight-from { left: 6%; top: 90%; }
+  .flight-to { right: 6%; top: 44%; }
+
+  @media (min-width: 64rem) {
+    .theorem-pin { --u: min(4.9vw, (100svh - 7rem) / 10.4); grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; padding-block: 5rem 1rem; }
+    .theorem-slot { grid-area: 1 / 2; }
+    .theorem-beats { grid-area: 1 / 1; gap: clamp(1.5rem, 4svh, 3rem); }
+    .theorem-beats li { grid-area: auto; opacity: 1; }
+    .theorem-text { padding: 0; }
+    .theorem-text h3, .theorem-text p { transition: color 0.3s; }
+    .theorem-beats li:not(:nth-child(0)) :is(h3, p) { color: #707076; }
+    .theorem[data-beat="1"] li:nth-child(1) h3, .theorem[data-beat="2"] li:nth-child(2) h3, .theorem[data-beat="3"] li:nth-child(3) h3, .theorem[data-beat="4"] li:nth-child(3) h3 { color: var(--color-ink); }
+    .theorem[data-beat="1"] li:nth-child(1) p, .theorem[data-beat="2"] li:nth-child(2) p, .theorem[data-beat="3"] li:nth-child(3) p, .theorem[data-beat="4"] li:nth-child(3) p { color: var(--color-charcoal); }
+    .gateway-stages li { top: 50%; translate: 0 -50%; right: auto; width: 34vw; max-width: 34rem; display: block; transform-origin: 0 50%; }
+    .gateway-number { display: block; font-size: clamp(5rem, 9vw, 9rem); margin-bottom: 1.5rem; }
+    .gateway-stages p { font-size: 1.25rem; line-height: 1.5; margin-top: 1rem; }
+    .flight-pin { padding-top: 17svh; }
+    .flight-pin > div:first-child { max-width: 42rem; }
+    .flight-from { top: 83%; }
+    .gateway-head h2 { font-size: clamp(2.2rem, 4vw, 4.4rem); }
+    .flight-to { top: 24%; }
+  }
+}
+
+@keyframes drift { to { transform: translateX(calc(var(--tile) * -1)); } }
+[data-stage] .motion-toggle { display: grid; }
