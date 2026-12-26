@@ -4,7 +4,7 @@ import sharp from "sharp";
 const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 const open = async (page: Page) => {
   await page.addInitScript(() => {
-    sessionStorage.setItem("intro", "1");
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } }); // no intro
     const w = window as unknown as { draws: number }, draw = WebGL2RenderingContext.prototype.drawElementsInstanced;
     w.draws = 0;
     WebGL2RenderingContext.prototype.drawElementsInstanced = function (...a) { w.draws++; return draw.apply(this, a); };

@@ -14,7 +14,7 @@ const countDraws = (page: Page) => page.addInitScript(() => {
 const draws = (page: Page) => page.evaluate(() => (window as unknown as { draws: number }).draws);
 /** Holds everything that moves on its own, like the visitor's pause button. */
 const pause = (page: Page) => page.evaluate(() => { document.documentElement.dataset.motion = "off"; });
-const noIntro = (page: Page) => page.addInitScript(() => sessionStorage.setItem("intro", "1"));
+const noIntro = (page: Page) => page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } }));
 
 for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } }))
   test(`the 3D mark at rest matches the official logo on ${name}`, async ({ browser }) => {
@@ -57,15 +57,29 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
     expect(green / ink).toBeGreaterThan(0.98);
   });
 
-test("intro plays once per session, ends in time, and never hides the headline", async ({ page }) => {
+test("intro plays on arrival and on every refresh, ends in time, and never hides the headline", async ({ page }) => {
   await page.goto("/", { waitUntil: "commit" });
   await page.waitForFunction(() => "intro" in document.documentElement.dataset);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await ready(page);
   const end = await page.evaluate(() => new Promise<number>((done) => requestAnimationFrame(() => done(document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith("intro")).length))));
   expect(end).toBe(0);
-  await page.reload();
+  // Refreshing far down the page, with a section in the address, starts again from the top.
+  for (const hash of ["", "#settori"]) {
+    await page.evaluate((hash) => { if (hash) location.hash = hash; else scrollTo({ top: 5000, behavior: "instant" }); }, hash);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    await page.reload({ waitUntil: "commit" });
+    await page.waitForFunction(() => "intro" in document.documentElement.dataset);
+    await ready(page);
+    expect(await page.evaluate(() => [scrollY, location.hash])).toEqual([0, ""]);
+  }
+});
+
+test("a link to a section goes straight there, without the intro", async ({ page }) => {
+  await page.goto("/#settori");
   expect(await page.evaluate(() => "intro" in document.documentElement.dataset)).toBe(false);
+  await expect(page.locator("#settori")).toBeInViewport();
 });
 
 test("the intro stays out of the way on slow connections", async ({ page }) => {
