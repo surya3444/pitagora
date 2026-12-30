@@ -15,7 +15,7 @@ export const introScript = `(()=>{
 const r=document.documentElement,how=performance.getEntriesByType("navigation")[0]?.type,again=how==="reload";
 try{
 const c=navigator.connection||{};
-if(c.saveData||/2g|3g/.test(c.effectiveType)||!/^\\/(en\\/?)?$/.test(location.pathname)||location.search.includes("stage=")||(!again&&(location.hash||how==="back_forward"||document.referrer.startsWith(location.origin+"/")))||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(c.saveData||/2g|3g/.test(c.effectiveType)||location.pathname!=="/"||location.search.includes("stage=")||(!again&&(location.hash||how==="back_forward"||document.referrer.startsWith(location.origin+"/")))||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 if(again&&location.hash)history.replaceState(history.state,"",location.pathname+location.search);
 }catch{return}
 r.dataset.intro="";

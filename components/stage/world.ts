@@ -13,14 +13,20 @@ export type World = {
   p: Float32Array; q: Float32Array; s: Float32Array; tone: Float32Array;
   /** Shape (two vec4 per tile, see `loft`), colour, and the detail drawn on it. */
   form: Float32Array; paint: Float32Array; kind: Float32Array;
+  /** How much of its piece of a photograph a tile shows. */
+  photo: Float32Array;
   up: Vector3; ground: Vector3;
+  /** The point on the page the lens is centred on, and the colour of the light. */
+  eye: Vector3; tint: Vector3;
   /** Shadow strength, edge size, logo corner pull, solidity, lens in degrees, green flood. */
   shade: number; bevel: number; pull: number; body: number; fov: number; flood: number; unit: number;
+  /** 1 when shadows end at the edge of the photo the tiles are in. */
+  fence: number;
 };
 export const createWorld = (): World => ({
   p: new Float32Array(COUNT * 3), q: new Float32Array(COUNT * 4), s: new Float32Array(COUNT * 3), tone: new Float32Array(COUNT),
-  form: new Float32Array(COUNT * 8), paint: new Float32Array(COUNT * 4), kind: new Float32Array(COUNT),
-  up: new Vector3(0, 0, 1), ground: new Vector3(), shade: 0, bevel: 0, pull: 0, body: 0, fov: 2, flood: 0, unit: 1,
+  form: new Float32Array(COUNT * 8), paint: new Float32Array(COUNT * 4), kind: new Float32Array(COUNT), photo: new Float32Array(COUNT),
+  up: new Vector3(0, 0, 1), ground: new Vector3(), eye: new Vector3(), tint: new Vector3(1, 1, 1), shade: 0, bevel: 0, pull: 0, body: 0, fov: 2, flood: 0, unit: 1, fence: 0,
 });
 
 export type Pose = {
@@ -41,8 +47,12 @@ export type Pose = {
   /** Level of the wall or floor in tiles. Found from the tiles when absent. */
   base?: number;
   shade?: number; fov?: number; flood?: number;
+  eye?: readonly [number, number]; tint?: Vec3; fence?: number;
+  /** 1 when the tiles carry the photo of the gallery; their edges are then sharp. */
+  photo?: number;
 };
 
+const WHITE: Vec3 = [1, 1, 1];
 const BLOCK = [1, 1, 1, 1, 0, 0, 0, 0];
 const pose = new Quaternion(), q = new Quaternion(), r = new Quaternion(), e = new Euler(), v = new Vector3(), axis = new Vector3();
 
@@ -73,11 +83,15 @@ export function compose(out: World, tiles: Formation, o: Pose): World {
   }
   out.ground.copy(out.up).multiplyScalar(o.base === undefined ? low : o.base * unit).add(v.set(x, y, z));
   out.shade = o.plane ? (o.shade ?? 1) * min(1, depth * 1.5) : 0;
-  out.bevel = 0.045 * unit * depth;
+  out.photo.fill(o.photo ?? 0);
+  out.bevel = o.photo ? 0 : 0.045 * unit * depth;
   out.pull = unit * max(0, 1 - depth * 4);
   out.body = depth;
   out.fov = o.fov ?? 2;
   out.flood = o.flood ?? 0;
+  out.fence = o.fence ?? 0;
+  out.eye.set(o.eye?.[0] ?? 0, o.eye?.[1] ?? 0, 0);
+  out.tint.set(...(o.tint ?? WHITE));
   out.unit = unit;
   return out;
 }
@@ -118,22 +132,25 @@ export function fly(out: World, a: World, b: World, t: number, how: Flight): Wor
     for (let c = i * 8; c < i * 8 + 8; c++) out.form[c] = lerp(a.form[c]!, b.form[c]!, smooth(u));
     // A colour fades in or out; it never travels through an unset one.
     const tinted = a.paint[k + 3]! > 0 ? a : b;
-    for (let c = 0; c < 3; c++) out.paint[k + c] = a.paint[k + 3]! > 0 && b.paint[k + 3]! > 0 ? lerp(a.paint[k + c]!, b.paint[k + c]!, u) : tinted.paint[k + c]!;
+    for (let c = 0; c < 3; c++) out.paint[k + c] = a.paint[k + 3]! > 0 && b.paint[k + 3]! > 0 ? lerp(a.paint[k + c]!, b.paint[k + c]!, smooth((u - 0.5) * 2)) : tinted.paint[k + c]!;
     out.paint[k + 3] = lerp(a.paint[k + 3]!, b.paint[k + 3]!, smooth(u));
-    out.kind[i] = tinted.kind[i]!;
+    out.photo[i] = lerp(a.photo[i]!, b.photo[i]!, smooth((u - 0.3) / 0.6));
+    out.kind[i] = (b.paint[k + 3]! > 0 && u > 0.5 ? b : tinted).kind[i]!;
   }
   out.up.copy(a.up).lerp(b.up, smooth(t)).normalize();
   out.ground.copy(a.ground).lerp(b.ground, smooth(t));
+  out.eye.copy(a.eye).lerp(b.eye, t);
+  out.tint.copy(a.tint).lerp(b.tint, t);
   out.shade = lerp(a.shade, b.shade, t) * (1 - 0.7 * sin(PI * t));
-  for (const key of ["bevel", "pull", "body", "fov", "flood"] as const) out[key] = lerp(a[key], b[key], t);
+  for (const key of ["bevel", "pull", "body", "fov", "flood", "fence"] as const) out[key] = lerp(a[key], b[key], t);
   out.unit = unit;
   return out;
 }
 
 export function copyWorld(out: World, a: World) {
   out.p.set(a.p); out.q.set(a.q); out.s.set(a.s); out.tone.set(a.tone);
-  out.form.set(a.form); out.paint.set(a.paint); out.kind.set(a.kind);
-  out.up.copy(a.up); out.ground.copy(a.ground);
-  const { shade, bevel, pull, body, fov, flood, unit } = a;
-  return Object.assign(out, { shade, bevel, pull, body, fov, flood, unit });
+  out.form.set(a.form); out.paint.set(a.paint); out.kind.set(a.kind); out.photo.set(a.photo);
+  out.up.copy(a.up); out.ground.copy(a.ground); out.eye.copy(a.eye); out.tint.copy(a.tint);
+  const { shade, bevel, pull, body, fov, flood, unit, fence } = a;
+  return Object.assign(out, { shade, bevel, pull, body, fov, flood, unit, fence });
 }

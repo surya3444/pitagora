@@ -176,7 +176,9 @@ test("reduced motion and missing WebGL keep the stills, without loading the 3D c
     await page.waitForTimeout(kind === "motion" ? 800 : 3000);
     await expect(page.locator(".intro-still")).toBeVisible();
     expect(await page.locator(".intro-still").evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(".stage canvas")).toHaveCount(0);
+    await expect(page.locator(".bridge-still")).toBeVisible();
+    await expect(page.locator(".bridge[data-live]")).toHaveCount(0);
     expect(await page.evaluate(() => "scenes" in document.documentElement.dataset)).toBe(false);
     for (const still of [".theorem-still", ".gateway-still", ".flight-still"]) await expect(page.locator(still).first()).toBeVisible();
     await expect(page.locator(".motion-toggle"), "nothing to pause").toBeHidden();
@@ -191,17 +193,19 @@ test("losing the GPU brings the still back", async ({ page }) => {
   await expect(page.locator(".intro-still")).toBeVisible();
 });
 
-test("switching language and back keeps the scene working", async ({ page }) => {
+test("leaving the home page and coming back keeps the scene working", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
   await noIntro(page);
   await page.goto("/");
   await ready(page);
-  for (const name of ["English", "Italiano", "English"]) {
-    await page.getByRole("banner").getByRole("link", { name }).click();
-    await expect(page.getByRole("banner").getByRole("link", { name })).toHaveCount(0);
+  for (let i = 0; i < 2; i++) {
+    await page.locator("footer a[href='/privacy']").click();
+    await expect(page).toHaveURL(/privacy$/);
+    await page.locator("header .brand").click();
+    await expect(page).toHaveURL(/\/$/);
     await ready(page);
   }
-  await expect(page.locator("canvas")).toHaveCount(1);
+  await expect(page.locator(".stage canvas")).toHaveCount(1);
   expect(problems).toEqual([]);
 });

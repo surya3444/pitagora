@@ -13,15 +13,6 @@ const at = (of: Formation, view: View): Look => ({ of, ...view });
 export const views = {
   hero: at(f.hero, { ...HERO_POSE, shadow: "wall" }),
   plane: at(f.plane, { yaw: -34, pitch: 34 }),
-  bridge: at(f.bridge, { yaw: -24, pitch: 16, shadow: "floor" }),
-  speech: at(f.speech, { yaw: -24, pitch: 14, shadow: "wall" }),
-  book: at(f.book, { yaw: -28, pitch: 32, shadow: "floor" }),
-  steps: at(f.steps, { yaw: -34, pitch: 24, shadow: "floor" }),
-  gear: at(f.gear, { yaw: -22, pitch: 16, shadow: "wall" }),
-  temple: at(f.temple, { yaw: -26, pitch: 14, shadow: "floor" }),
-  voice: at(f.voice, { yaw: -22, pitch: 16, shadow: "wall" }),
-  shelf: at(f.shelf, { yaw: -28, pitch: 18, shadow: "floor" }),
-  plinth: at(f.plinth, { yaw: -34, pitch: 28, shadow: "floor", deep: lavoro }),
 } satisfies Record<string, Look>;
 
 /** Sector scenes: the view, the moment used for the still, the level of the ground, and pale tiles. */
@@ -32,6 +23,13 @@ export const sectorViews: Record<Sector, View & { still: number; base: number }>
   hospitality: { yaw: -20, pitch: 20, shadow: "floor", still: 2.6, base: -2.51 },
   textile: { yaw: -28, pitch: 24, shadow: "wall", still: 0.4, base: -1.1 },
   agriculture: { yaw: -26, pitch: 17, shadow: "floor", still: 5, base: -3.11 },
+  automotive: { yaw: -32, pitch: 13, shadow: "floor", still: 3.6, base: -2.84, pale: (i) => i >= 18 },
+  solar: { yaw: -24, pitch: 12, shadow: "floor", still: 1.2, base: -3.08, pale: (i) => i === 24 },
+  welding: { yaw: -24, pitch: 18, shadow: "floor", still: 3.7, base: -2.8, pale: (i) => i >= 15 || i === 5 },
+  electrical: { yaw: -14, pitch: 10, shadow: "wall", still: 3, base: -2.2, pale: (i) => i >= 12 },
+  elderly: { yaw: -34, pitch: 13, shadow: "floor", still: 0.4, base: -3.1, pale: (i) => i >= 23 },
+  childcare: { yaw: -18, pitch: 13, shadow: "floor", still: 2.2, base: -2.95, pale: (i) => i >= 18 },
+  housekeeper: { yaw: -38, pitch: 26, shadow: "floor", still: 1.7, base: -2.42, pale: (i) => i >= 22 },
+  domestic: { yaw: -24, pitch: 13, shadow: "floor", still: 1.4, base: -2.76, pale: (i) => i >= 17 },
 };
-export const cubeView: View = { yaw: -38, pitch: 26, shadow: "floor" };
 export const sectorStill = (name: Sector) => sectors[name](sectorViews[name].still);

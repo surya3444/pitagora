@@ -9,20 +9,13 @@ import { Partners } from "@/components/scenes/Partners";
 import { Programmes } from "@/components/scenes/Programmes";
 import { Sectors } from "@/components/scenes/Sectors";
 import { Theorem } from "@/components/scenes/Theorem";
-import { dict, type Lang } from "@/locales";
-import { alternates } from "@/locales/alternates";
+import { alternates, t } from "@/locales";
 
-type Props = { params: Promise<{ lang: string }> };
+export const metadata: Metadata = { alternates: alternates() };
 
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> => ({
-  alternates: alternates((await params).lang as Lang),
-});
-
-export default async function Page({ params }: Props) {
-  const lang = (await params).lang as Lang;
-  const t = dict[lang];
+export default function Page() {
   return (
-    <Shell lang={lang}>
+    <Shell>
       <StageLoader />
       <Hero t={t.hero} />
       <Theorem t={t.theorem} />
@@ -30,8 +23,8 @@ export default async function Page({ params }: Props) {
       <Flight t={t.flight} />
       <Programmes t={t.programmes} />
       <Sectors t={t.sectors} />
-      <Partners t={t.partners} />
-      <Contact t={t} lang={lang} />
+      <Partners t={t.partners} names={t.sectors.names} />
+      <Contact />
     </Shell>
   );
 }

@@ -75,16 +75,17 @@ const place = /* glsl */ `
 const tileMaterial = () => new ShaderMaterial({
   uniforms: {
     bevel: { value: 0 }, pull: { value: 0 }, body: { value: 0 }, flood: { value: 0 }, light: { value: new Vector3(...LIGHT) },
-    sun: { value: new Matrix4() }, sunMap: { value: null }, sunlit: { value: 0 }, unit: { value: 1 }, turn: { value: 0 },
+    sun: { value: new Matrix4() }, sunMap: { value: null }, sunlit: { value: 0 }, unit: { value: 1 }, turn: { value: 0 }, tint: { value: new Vector3(1, 1, 1) },
+    photoA: { value: null }, photoB: { value: null }, depthA: { value: null }, depthB: { value: null }, cropA: { value: new Vector4(0, 0, 1, 1) }, cropB: { value: new Vector4(0, 0, 1, 1) }, lean: { value: new Vector2() },
   },
   vertexShader: /* glsl */ `
     ${place}
-    attribute float tone, kind;
+    attribute float tone, kind, photo;
     uniform float body, unit;
     uniform mat4 sun;
     varying vec3 vNormal, vEye, vSun, vSpot;
-    varying float vBack, vTone, vKind;
-    varying vec4 vPaint;
+    varying float vBack, vTone, vKind, vTurned;
+    varying vec4 vPaint, vPiece;
     // Turns normals correctly even where the shape narrows to a point.
     mat3 cofactor(mat3 m) { return mat3(cross(m[1], m[2]), cross(m[2], m[0]), cross(m[0], m[1])); }
     void main() {
@@ -102,17 +103,23 @@ const tileMaterial = () => new ShaderMaterial({
       vSpot = vec3(b.x, b.yz * mix(vec2(1.0), sqrt(max(vec2(0.0), 1.0 - 0.5 * b.zy * b.zy)), formB.z));
       vBack = (1.0 - abs(normal.z)) * step(position.z, 0.0) * body;
       vTone = tone; vKind = kind; vPaint = paint;
+      vTurned = 1.0 - abs(normalize(mat3(instanceMatrix) * vec3(0.0, 0.0, 1.0)).z);
+      vPiece = vec4(float(gl_InstanceID % 5), float(gl_InstanceID / 5), normal.z, photo);
       gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
     }`,
   fragmentShader: /* glsl */ `
-    uniform vec3 light;
+    uniform vec3 light, tint;
     uniform float flood, body, sunlit, turn;
     uniform sampler2D sunMap;
     varying vec3 vNormal, vEye, vSun, vSpot;
-    varying float vBack, vTone, vKind;
-    varying vec4 vPaint;
+    varying float vBack, vTone, vKind, vTurned;
+    varying vec4 vPaint, vPiece;
+    uniform sampler2D photoA, photoB, depthA, depthB;
+    uniform vec4 cropA, cropB;
+    uniform vec2 lean;
     const vec3 brand = vec3(108.0, 175.0, 70.0) / 255.0;
     const vec3 shade = vec3(38.0, 80.0, 15.0) / 255.0;
+    const vec3 flagGreen = vec3(0.0, 0.573, 0.275), flagRed = vec3(0.808, 0.169, 0.216);
 
     float sunshine() {
       if (sunlit <= 0.0) return 1.0;
@@ -122,6 +129,13 @@ const tileMaterial = () => new ShaderMaterial({
         s += step(vSun.z - 0.004, texture2D(sunMap, vSun.xy + vec2(cos(a), sin(a)) * sqrt(k / 12.0) * 0.0045).r);
       }
       return mix(1.0, s / 12.0, sunlit);
+    }
+
+    // A piece of the photograph. Near things move more than far ones, so it has depth.
+    vec3 picture(sampler2D map, sampler2D deep, vec4 crop, vec2 at) {
+      vec2 p = crop.xy + at * crop.zw, q = p;
+      for (int i = 0; i < 4; i++) q = p + lean * (texture2D(deep, q).r - 0.5);
+      return texture2D(map, q).rgb;
     }
 
     void main() {
@@ -145,16 +159,18 @@ const tileMaterial = () => new ShaderMaterial({
         vec3 base = vPaint.rgb;
         float gloss = 1.0;
         if (vKind > 0.5 && vKind < 1.5) {
-          // Three cabin windows on each ring, and a thin green line under them.
+          // Three cabin windows on each ring, and a green, white and red line under them.
           vec2 w = vec2(abs(fract((vSpot.x * 0.5 + 0.5) * 3.0) - 0.5) * 0.4, vSpot.y - 0.2);
           float glass = 1.0 - smoothstep(0.05, 0.075, length(w * vec2(1.0, 0.62)));
-          float line = smoothstep(0.03, 0.015, abs(vSpot.y + 0.16));
-          base = mix(mix(base, vec3(0.36, 0.63, 0.22), line), vec3(0.12, 0.17, 0.22), glass);
+          float line = smoothstep(0.045, 0.03, abs(vSpot.y + 0.13)), line2 = smoothstep(0.045, 0.03, abs(vSpot.y + 0.31));
+          base = mix(mix(mix(base, flagGreen, line), flagRed, line2), vec3(0.12, 0.17, 0.22), glass);
         } else if (vKind > 1.5 && vKind < 2.5) {
           float x = vSpot.x * 0.5 + 0.5, y = vSpot.y;
           float pane = smoothstep(0.02, 0.05, x) * smoothstep(0.42, 0.38, x + (0.62 - y) * 0.25) * smoothstep(0.3, 0.34, y) * smoothstep(0.72, 0.68, y);
           pane *= smoothstep(0.02, 0.035, abs(vSpot.z)) * smoothstep(0.02, 0.035, abs(abs(vSpot.z) - 0.42));
           base = mix(base, vec3(0.1, 0.14, 0.18), pane);
+        } else if (vKind > 3.5) {
+          base = mix(mix(flagRed, base, smoothstep(-0.36, -0.32, vSpot.y)), flagGreen, smoothstep(0.32, 0.36, vSpot.y));
         } else if (vKind > 2.5) {
           float r = length(vSpot.yz), a = atan(vSpot.z, vSpot.y);
           float blade = 0.5 + 0.5 * sin(a * 18.0 + r * 5.0 - turn);
@@ -166,7 +182,17 @@ const tileMaterial = () => new ShaderMaterial({
         p += gloss * (pow(max(0.0, dot(mirror, light)), 70.0) * 0.65 * lit + glance * 0.45 * mix(vec3(0.62, 0.7, 0.78), vec3(0.95, 0.98, 1.0), mirror.y * 0.5 + 0.5));
         c = mix(c, min(p, vec3(1.0)), vPaint.a);
       }
-      gl_FragColor = vec4(c, 1.0);
+      if (vPiece.w > 0.0 && abs(vPiece.z) > 0.5) {
+        bool ahead = vPiece.z > 0.0;
+        vec2 at = (vPiece.xy + vec2(ahead ? vSpot.x : -vSpot.x, -vSpot.y) * 0.5 + 0.5) / 5.0;
+        vec3 p = ahead ? picture(photoA, depthA, cropA, at) : picture(photoB, depthB, cropB, at);
+        // Flat, it is exactly the photo. Turning, it takes the light like a glossy print.
+        float tilt = smoothstep(0.0, 0.06, 1.0 - n.z);
+        p *= mix(0.3, 1.0, clamp(facing / light.z, 0.0, 1.0)) * mix(0.5, 1.0, lit);
+        p += tilt * (pane.x * pane.y * 0.3 + glance * 0.25) * lit;
+        c = mix(c, p, vPiece.w);
+      } else c *= mix(1.0, smoothstep(0.02, 0.2, vTurned), vPiece.w); // the green sides show in a turn only
+      gl_FragColor = vec4(c * tint, 1.0);
     }`,
 });
 
@@ -199,13 +225,13 @@ const sunMaterial = (uniforms: ShaderMaterial["uniforms"]) => new ShaderMaterial
 
 // The page itself: see-through except for shadows and the green flood, so photos below shine through.
 const backdropMaterial = () => new ShaderMaterial({
-  uniforms: { shadow: { value: null }, texel: { value: new Vector2() }, strength: { value: 0 }, flood: { value: 0 }, day: { value: new Vector4(-9, -9, 0, 0) } },
+  uniforms: { shadow: { value: null }, texel: { value: new Vector2() }, strength: { value: 0 }, flood: { value: 0 }, day: { value: new Vector4(-9, -9, 0, 0) }, room: { value: new Vector4(0.5, 0.5, 1, 1) }, fence: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D shadow;
     uniform vec2 texel;
-    uniform float strength, flood;
-    uniform vec4 day; // open sky beyond the last gateway: centre and half size on screen
+    uniform float strength, flood, fence;
+    uniform vec4 day, room; // open sky beyond the last gateway, and the photo shadows stay in: centre and half size on screen
     varying vec2 vUv;
     void main() {
       float s = 0.0, touch = 0.0;
@@ -220,6 +246,8 @@ const backdropMaterial = () => new ShaderMaterial({
       vec2 e = abs(vUv - day.xy) - day.zw;
       float green = flood * smoothstep(-0.0007, 0.0007, max(e.x, e.y));
       float dark = clamp((s * 0.15 + touch * 0.2) / 20.0, 0.0, 1.0) * strength;
+      vec2 away = step(room.zw, abs(vUv - room.xy));
+      dark *= 1.0 - fence * max(away.x, away.y);
       vec3 c = mix(vec3(108.0, 175.0, 70.0) / 255.0 * green, vec3(26.0, 40.0, 20.0) / 255.0, dark);
       gl_FragColor = vec4(c, green + dark * (1.0 - green));
     }`,
@@ -236,7 +264,7 @@ export function createTiles() {
     geometry.setAttribute(name, a as unknown as BufferAttribute);
     return a;
   };
-  const attributes = { size: changing("size", 3), tone: changing("tone", 1), formA: changing("formA", 4), formB: changing("formB", 4), paint: changing("paint", 4), kind: changing("kind", 1) };
+  const attributes = { size: changing("size", 3), tone: changing("tone", 1), formA: changing("formA", 4), formB: changing("formB", 4), paint: changing("paint", 4), kind: changing("kind", 1), photo: changing("photo", 1) };
 
   const pullTop = new Float32Array(COUNT * 4), pullBottom = new Float32Array(COUNT * 4);
   for (const [i, corners] of logoCorners) {

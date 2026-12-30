@@ -18,7 +18,7 @@
   header :is(a, button) { scroll-margin-top: -5.5rem; }
   html { scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
   body { @apply bg-paper font-sans text-lg leading-[1.5] text-charcoal antialiased; }
-  h1, h2, h3 { @apply font-display font-semibold text-ink; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
+  h1, h2, h3, h4 { @apply font-display font-semibold text-ink; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
   p, dd { text-wrap: pretty; }
   :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
   ::selection { background: var(--color-green); color: var(--color-ink); }
@@ -54,34 +54,84 @@
 
   /* Partner choice works with radio buttons alone, no script needed. */
   .partner-panel { display: none; }
-  .partners:has(#p-institute:checked) [data-panel="institute"],
-  .partners:has(#p-university:checked) [data-panel="university"],
-  .partners:has(#p-language:checked) [data-panel="language"],
-  .partners:has(#p-publisher:checked) [data-panel="publisher"],
-  .partners:has(#p-employer:checked) [data-panel="employer"] { display: block; }
 
   /* A sector button is a tile too. */
   .sector-choice {
     --side: 0.3rem;
-    @apply flex cursor-pointer items-center gap-2 bg-paper py-1.5 pl-1.5 pr-1.5 font-display text-[0.85rem] font-semibold leading-tight tracking-tight text-ink lg:gap-3 lg:text-[1.05rem] lg:leading-tight;
+    @apply flex cursor-pointer items-center gap-2 bg-paper py-1.5 pl-1.5 pr-1.5 font-display text-[0.85rem] font-semibold leading-tight tracking-tight text-ink lg:text-[0.9rem] lg:leading-tight xl:gap-3 xl:text-[0.95rem] xl:leading-tight;
     box-shadow: 0 var(--side) 0 var(--color-line), inset 0 0 0 2px var(--color-line);
     transition: transform 0.14s, box-shadow 0.14s;
   }
   .sector-choice:hover { --side: 0.5rem; transform: translateY(-0.2rem); }
   .sector-choice:has(:checked) { --side: 0.05rem; transform: translateY(0.25rem); box-shadow: 0 var(--side) 0 #26500f, inset 0 0 0 3px var(--color-deep); }
   .sector-choice:has(:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
-  .sectors-close { visibility: hidden; }
-  .sectors:has(input:checked) .sectors-close { visibility: visible; }
   /* Photographs stand on the page, behind the canvas: the tiles and their shadows fall in front of them. */
   .photo { position: relative; z-index: -20; object-fit: cover; max-width: none; }
-  .framed { display: grid; }
-  .framed > * { grid-area: 1 / 1; }
-  .framed > img:not(.photo) { height: auto; }
-  .sector-photo { position: absolute; left: calc(-1 * clamp(1.25rem, 5vw, 4.5rem)); right: 0; top: 1%; width: calc(100% + clamp(1.25rem, 5vw, 4.5rem)); height: 98%; opacity: 0; filter: blur(1.5px); clip-path: inset(3px); transition: opacity 0.5s, scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); scale: 1.06; }
-  .sectors:has(#s-construction:checked) .sector-photo-construction, .sectors:has(#s-healthcare:checked) .sector-photo-healthcare, .sectors:has(#s-engineering:checked) .sector-photo-engineering,
-  .sectors:has(#s-hospitality:checked) .sector-photo-hospitality, .sectors:has(#s-textile:checked) .sector-photo-textile, .sectors:has(#s-agriculture:checked) .sector-photo-agriculture { opacity: 1; scale: 1; }
+  .partners { --side-gap: clamp(1.25rem, 5vw, 4.5rem); }
+  .partners fieldset, .sectors fieldset { min-width: 0; } /* a fieldset is otherwise as wide as its rails */
+  .sector-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 10.5rem; grid-template-rows: auto auto; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--side-gap)); padding: 0.3rem var(--side-gap) 0.7rem; scroll-padding-inline: var(--side-gap); }
+  .sector-rail > * { scroll-snap-align: start; position: relative; }
+  @media (min-width: 64rem) { .sector-rail { grid-auto-flow: row; grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; gap: 0.8rem 1rem; } }
 
-  @media (min-width: 64rem) { .flight-pin::before { left: -14vw; } .sector-photo { left: 0; width: 100%; } }
+  /* Books in a photograph. The frame has the shape of the photo and covers its box, so places in it stay where they are. */
+  .materials { position: relative; z-index: -20; overflow: clip; container-type: size; height: 64vw; }
+  .live-frame { position: absolute; left: 50%; top: 50%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; translate: -50% -50%; }
+  .live-frame > img { position: absolute; inset: 0; z-index: auto; width: 100%; height: 100%; }
+  html:not([data-scenes]) .live-frame > .photo, [data-scenes] .live-still { display: none; }
+  @media (min-width: 64rem) { .materials { height: 36vw; width: 54vw; } }
+
+  /* Sectors: one photograph fills the screen, the names lie on it. Only the chosen photo is loaded.
+     The photo is behind the 3D canvas (z -10), the veil in front of it. */
+  .sectors {
+    --gap: max(clamp(1.25rem, 5vw, 4.5rem), (100vw - 96rem) / 2 + 4.5rem);
+    position: relative; margin-top: 6rem; min-height: calc(100svh - 4.5rem); padding: 2.25rem var(--gap) 4.25rem; /* room for the pause button */
+    display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); color: #fff;
+  }
+  .sectors :is(h2, h3) { color: inherit; }
+  .sectors ::selection { background: var(--color-green); }
+  .sector-photos { position: absolute; inset: 0; z-index: -20; overflow: clip; background: #10120e; }
+  .sector-photos .photo { position: absolute; inset: 0; z-index: auto; width: 100%; height: 100%; object-fit: cover; }
+  .sector-photos[data-dim] .photo { filter: brightness(0.28); }
+  .sectors::before { content: ""; position: absolute; inset: 0; z-index: -21; background: #0b0d0a; }
+  .sectors [data-sector] { display: none; }
+  .sector-veil { position: absolute; inset: 0; z-index: -5; pointer-events: none; background: linear-gradient(rgb(11 13 10 / 0.86), rgb(11 13 10 / 0.5) 13rem, transparent 21rem), linear-gradient(transparent 28%, rgb(11 13 10 / 0.7) 55%, rgb(11 13 10 / 0.94) 85%); }
+  .sectors-head h2 { font-size: clamp(2.3rem, 4vw, 4rem); }
+  .sectors-head p { margin-top: 0.8rem; max-width: 30rem; line-height: 1.45; color: rgb(255 255 255 / 0.88); }
+  .sector-panels { align-self: end; padding-block: 1.5rem; text-shadow: 0 0 1.5rem rgb(11 13 10 / 0.6); }
+  .sector-panel h3 { font-size: clamp(2.1rem, 9vw, 3.2rem); text-wrap: balance; animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .sector-panel ul { margin-top: 1rem; line-height: 1.35; }
+  .sector-panel li { padding-block: 0.22rem; animation: rise 0.6s calc(0.12s + sibling-index() * 0.04s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes rise { from { opacity: 0; translate: 0 1.1rem; } }
+  @media (prefers-reduced-motion: reduce) { .sector-panel :is(h3, li) { animation: none; } }
+
+  .trades { grid-row: 3; min-width: 0; }
+  .trade-group h3 { font: 600 0.95rem / 1.2 var(--font-display); letter-spacing: -0.01em; color: #a9d98d; }
+  .trade-list { display: flex; gap: 1.6rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gap)); padding-inline: var(--gap); scroll-padding-inline: var(--gap); }
+  .trade { position: relative; display: flex; flex: none; align-items: center; min-height: 2.75rem; cursor: pointer; font: 500 1.05rem / 1.2 var(--font-display); letter-spacing: -0.02em; color: rgb(255 255 255 / 0.78); transition: color 0.25s; }
+  .trade:hover, .trade:has(:checked) { color: #fff; }
+  .trade:has(:checked) { font-weight: 600; }
+  /* The chosen one gets a tile. */
+  .trade::before { content: ""; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0; background: var(--color-green); scale: 0; margin-left: -0.7rem; transition: scale 0.35s, margin 0.35s; }
+  .trade:has(:checked)::before { scale: 1; margin: 0 0.7rem 0 0; }
+  .trade:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+  @media (min-width: 64rem) {
+    .sectors { margin-top: 9rem; min-height: max(38rem, 100svh - 4.5rem); padding-block: clamp(1.75rem, 5svh, 3.5rem); grid-template: auto 1fr / minmax(18rem, 25rem) minmax(0, 1fr); column-gap: clamp(3rem, 7vw, 8rem); }
+    /* The photo stands on the right and fades out under the names. */
+    .sector-photos { left: 22%; }
+    .sector-veil { background: linear-gradient(90deg, #0b0d0a 22%, rgb(11 13 10 / 0.8) 32%, rgb(11 13 10 / 0.25) 46%, transparent 60%), linear-gradient(transparent 42%, rgb(11 13 10 / 0.8) 88%); }
+    .sectors-head p { font-size: 1.05rem; }
+    .trades { grid-area: 2 / 1; align-self: end; margin-top: 1rem; }
+    .trade-group + .trade-group { margin-top: clamp(0.6rem, 1.8svh, 1.4rem); }
+    .trade-group h3 { margin-bottom: 0.25rem; }
+    .trade-list { display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
+    .trade { min-height: clamp(1.55rem, 3.75svh, 2.35rem); font-size: clamp(0.98rem, 2svh, 1.15rem); }
+    .sector-panels { grid-area: 1 / 2 / 3 / 3; padding: 0; }
+    .sector-panel h3 { font-size: clamp(3rem, 5.6vw, 6.2rem); line-height: 0.98; }
+    .sector-panel ul { margin-top: 1.6rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; max-width: 44rem; }
+    .sector-panel li { padding-block: 0.42rem; border-top: 1px solid rgb(255 255 255 / 0.28); }
+  }
+
+  @media (min-width: 64rem) { .flight-pin::before { left: -14vw; } }
 
   .motion-toggle { display: none; position: fixed; right: 1rem; bottom: 1rem; z-index: 30; width: 2.75rem; height: 2.75rem; cursor: pointer; place-items: center; background: var(--color-paper); color: var(--color-ink); box-shadow: 0 0.2rem 0 var(--color-line), inset 0 0 0 2px var(--color-line); }
   .motion-toggle:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
@@ -102,14 +152,25 @@
   [data-scenes] .cloud { animation: drift 80s linear infinite; }
   [data-motion="off"] .cloud { animation-play-state: paused; }
   .cloud-near { display: none; }
-  .sector-still { display: none; }
-  .sectors:not(:has(input:checked)) .sector-still:nth-child(1),
-  .sectors:has(#s-construction:checked) .sector-still:nth-child(2),
-  .sectors:has(#s-healthcare:checked) .sector-still:nth-child(3),
-  .sectors:has(#s-engineering:checked) .sector-still:nth-child(4),
-  .sectors:has(#s-hospitality:checked) .sector-still:nth-child(5),
-  .sectors:has(#s-textile:checked) .sector-still:nth-child(6),
-  .sectors:has(#s-agriculture:checked) .sector-still:nth-child(7) { display: block; }
+  /* From India to Italy */
+  .bridge { position: relative; }
+  .bridge-view { position: relative; overflow: clip; background: #f6cca9; }
+  .bridge-still { width: 100%; height: auto; min-height: 26rem; z-index: 0; }
+  .bridge-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 42%, transparent 62%, rgb(38 22 30 / 0.34)); }
+  .bridge canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+  .bridge-text { display: grid; gap: 2.5rem 1.5rem; padding-top: 3rem; }
+  .bridge-beat p:not(.bridge-label) { max-width: 38rem; }
+  .bridge-beat .tile-button { margin-top: 1rem; }
+  .bridge-label { font: 600 1.05rem / 1.2 var(--font-display); letter-spacing: -0.02em; color: var(--color-deep); margin-bottom: 0.5rem; }
+  .bridge-beat h4 { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .bridge-beat:first-child h3 { margin-bottom: 1.25rem; }
+  .bridge-steps { display: none; }
+  @media (min-width: 64rem) {
+    .bridge-text { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .bridge-beat { grid-column: span 2; }
+    .bridge-beat:first-child { grid-column: 1 / -1; }
+    .bridge-beat:nth-child(n + 5) { grid-column: span 3; }
+  }
   .theorem-slot, .flight-route { display: none; }
 }
 
@@ -163,7 +224,7 @@
 /* ---------- With 3D: pinned scenes. Set by stage/director.ts once the tiles are ready ---------- */
 
 [data-scenes] {
-  img[data-scene], .sector-still, .theorem-still, .gateway-still, .flight-still, [data-scene="contact"] svg { visibility: hidden; }
+  img[data-scene], .theorem-still, .gateway-still, .flight-still, [data-scene="contact"] svg { visibility: hidden; }
   .theorem-pin, .gateway-pin, .flight-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
   .theorem-still, .gateway-still, .flight-still { display: none; }
 
@@ -206,14 +267,40 @@
   .gateway-number { font-size: 3.4rem; }
   .gateway-stages p { font-size: 1.125rem; line-height: 1.4; margin-top: 0.6rem; }
 
+  /* Bridge: the scroll is the walk. Its sky melts into the one the plane flies in. */
+  .programmes { padding-top: 0; margin-top: -28svh; scroll-margin-top: calc(-5.5rem - 18svh); }
+  .bridge { height: 460svh; }
+  .bridge-view { position: sticky; top: 0; height: 100svh; z-index: -20; mask-image: linear-gradient(transparent, #000 var(--top, 0svh)); }
+  .bridge-still { position: absolute; inset: 0; height: 100%; }
+  .bridge[data-live] canvas { opacity: 1; }
+  .bridge-text { position: sticky; top: 0; height: 100svh; margin-top: -100svh; padding-block: 0 4.75rem; grid-template: 1fr / 1fr; align-items: end; pointer-events: none; }
+  .bridge-beat, .bridge-beat:first-child, .bridge-beat:nth-child(n) { grid-area: 1 / 1; }
+  .bridge-beat { background: var(--color-paper); box-shadow: 0 0.4rem 0 var(--color-line); padding: 1rem 1.1rem 1.1rem; opacity: 0; transition: opacity 0.3s; }
+  .bridge-beat h4, .bridge-beat:first-child h3 { font-size: 1.45rem; margin-bottom: 0.4rem; }
+  .bridge-beat p:not(.bridge-label) { font-size: 1rem; line-height: 1.4; }
+  .bridge-beat .tile-button { margin-top: 0.6rem; }
+  .bridge-label { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .bridge-steps { display: flex; gap: 0.3rem; margin-bottom: 0.7rem; }
+  .bridge-steps i { width: 0.7rem; height: 0.7rem; background: var(--color-line); }
+  .bridge-steps i[data-done] { background: var(--color-green); }
+  .bridge:not(:has(.bridge-beat:focus-within)):is(:not([data-beat]), [data-beat="1"]) .bridge-beat:nth-child(1),
+  .bridge:not(:has(.bridge-beat:focus-within))[data-beat="2"] .bridge-beat:nth-child(2),
+  .bridge:not(:has(.bridge-beat:focus-within))[data-beat="3"] .bridge-beat:nth-child(3),
+  .bridge:not(:has(.bridge-beat:focus-within))[data-beat="4"] .bridge-beat:nth-child(4),
+  .bridge:not(:has(.bridge-beat:focus-within))[data-beat="5"] .bridge-beat:nth-child(5),
+  .bridge:not(:has(.bridge-beat:focus-within))[data-beat="6"] .bridge-beat:nth-child(6),
+  .bridge .bridge-beat:focus-within { opacity: 1; pointer-events: auto; z-index: 1; }
+
   /* Flight: one route across the screen */
   .flight { height: 300svh; margin-top: -45svh; position: relative; }
   .flight-pin { display: block; padding-block: 7rem 0; }
   .sky { position: fixed; }
-  .cloud-near { --tall: 44vh; display: block; top: 57%; opacity: 0.5; animation-duration: 26s; }
+  .sky::after { display: none; }
+  .cloud-near { --tall: 44vh; display: block; top: 57%; opacity: calc(0.5 - 0.5 * var(--leave, 0)); animation-duration: 26s; }
   .flight-text, .flight-to { transition: opacity 0.4s; }
   .flight[data-open="false"] :is(.flight-text, .flight-to, .cloud-near) { opacity: 0; }
   .flight[data-open="false"] .flight-pin::before { opacity: 0; }
+  .flight-route { opacity: calc(1 - var(--leave, 0)); }
   .flight-route { display: block; position: absolute; inset: 0; pointer-events: none; }
   .flight-route svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-linecap: round; stroke-width: 11; stroke-opacity: 0.28; }
   .flight-route path:nth-child(n + 3) { stroke-width: 4; stroke-opacity: 0.6; }
@@ -221,6 +308,15 @@
   .flight-route span::before { content: ""; left: 0.9rem; top: 0.95rem; position: absolute; width: 0.7rem; height: 0.7rem; background: var(--color-green); box-shadow: 0.15rem 0.15rem 0 #26500f; }
   .flight-from { left: 6%; top: 90%; }
   .flight-to { right: 6%; top: 44%; }
+
+  /* Short phones: smaller signs, so the longest one still fits under its gateway */
+  @media (max-width: 63.99rem) and (max-height: 50rem) {
+    .gateway-stages li { grid-template-columns: 2.25rem 1fr; }
+    .gateway-stages h3 { font-size: 1.4rem; }
+    .gateway-number { font-size: 2.6rem; }
+    .gateway-stages p { font-size: 1rem; line-height: 1.35; }
+    .flight-pin { padding-top: 5.5rem; }
+  }
 
   @media (min-width: 64rem) {
     .theorem-pin { --u: min(4.9vw, (100svh - 7rem) / 10.4); grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; padding-block: 5rem 1rem; }
@@ -235,6 +331,10 @@
     .gateway-stages li { top: 50%; translate: 0 -50%; right: auto; width: 34vw; max-width: 34rem; display: block; transform-origin: 0 50%; }
     .gateway-number { display: block; font-size: clamp(5rem, 9vw, 9rem); margin-bottom: 1.5rem; }
     .gateway-stages p { font-size: 1.25rem; line-height: 1.5; margin-top: 1rem; }
+    .bridge-text { padding-bottom: 5svh; }
+    .bridge-beat { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; width: min(100% - 2.5rem, 62rem); padding: 1.4rem 1.75rem 1.5rem; }
+    .bridge-beat h4, .bridge-beat:first-child h3 { font-size: 2rem; margin-bottom: 0; }
+    .bridge-beat p:not(.bridge-label) { font-size: 1.125rem; }
     .flight-pin { padding-top: 17svh; }
     .flight-pin > div:first-child { max-width: 42rem; }
     .flight-from { top: 83%; }

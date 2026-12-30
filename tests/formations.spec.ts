@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { formations, moving, LOGO_CENTRE, LOGO_UNIT } from "../formations/index.ts";
+import { live } from "../formations/live.ts";
+import { formations, LOGO_CENTRE, LOGO_UNIT } from "../formations/index.ts";
 import { sectors } from "../formations/sectors.ts";
 import { renderSvg } from "../formations/svg.ts";
 
 test("every formation uses the same 25 tiles", () => {
-  const moments = Object.entries({ ...sectors, ...moving }).flatMap(([name, at]) => [0, 1.3, 7, 60, 3600].map((s) => [`${name} at ${s} s`, at(s)] as const));
+  const moments = Object.entries({ ...sectors, shelves: live.play }).flatMap(([name, at]) => [0, 1.3, 7, 60, 3600].map((s) => [`${name} at ${s} s`, at(s)] as const));
   for (const [name, f] of [...Object.entries(formations), ...moments]) {
     expect(f.length, name).toBe(25);
     expect(f.flatMap((t) => [...t.position, ...t.rotation, ...t.scale, ...(t.form ?? []), ...(t.paint ?? [])]).every(Number.isFinite), name).toBe(true);

@@ -1,4 +1,4 @@
-// The six faces of the sector cube: shallow reliefs built only from geometric forms.
+// One face per sector and profession: shallow reliefs built only from geometric forms.
 const { PI, sin, cos } = Math;
 const range = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
 
@@ -44,6 +44,20 @@ const furrows = range(7, (i) => {
   return raise(`M${a0} 30L${a1} 30L${b1} 95L${b0} 95Z`);
 }).join("") + rect(5, 6, 90, 7) + rect(5, 17, 90, 7);
 
+const disc = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const pierced = (d: string) => raise(d).replaceAll("<path", '<path fill-rule="evenodd"');
+const car = raise("M5 66V50l15-4 14-18h32l15 18 14 5v15Z") + pierced(disc(28, 67, 13) + disc(28, 67, 5)) + pierced(disc(73, 67, 13) + disc(73, 67, 5));
+const panels = raise(disc(80, 19, 12)) + range(3, (r) => range(3, (c) => {
+  const x = 6 + c * 25 + (2 - r) * 5, y = 34 + r * 20;
+  return raise(`M${x + 5} ${y}h22l-5 17h-22Z`);
+}).join("")).join("");
+const spark = raise(`M${range(16, (i) => { const a = (i / 16) * 2 * PI, R = i % 2 ? 13 : i % 4 ? 26 : 38; return `${(50 + R * cos(a)).toFixed(1)} ${(44 + R * sin(a)).toFixed(1)}`; }).join("L")}Z`) + rect(5, 82, 43, 11) + rect(52, 82, 43, 11);
+const bolt = raise("M58 6L20 56h24l-6 38 42-52H54Z");
+const care = raise("M39 84C6 58 4 32 21 26c8-3 15 2 18 9 3-7 10-12 18-9 17 6 15 32-18 58Z") + raise("M70 92V38a12 12 0 0 1 24 0v5h-8v-5a4 4 0 0 0-8 0v54Z");
+const teddy = raise(disc(23, 25, 14)) + raise(disc(77, 25, 14)) + raise(disc(50, 55, 37)) + raise(disc(50, 69, 15)) + raise(disc(35, 47, 4.5)) + raise(disc(65, 47, 4.5));
+const key = pierced(disc(31, 31, 24) + disc(31, 31, 10)) + raise("M53 43L92 82v11H79l-6-6v-8h-8v-8h-8L43 53Z");
+const washer = pierced(`M12 6h76v88h-76Z${disc(50, 58, 27)}`) + pierced(disc(50, 58, 23) + disc(50, 58, 13)) + raise(disc(27, 20, 6)) + rect(44, 16, 34, 8);
+
 const face = (body: string) => ({
   across: 100, origin: [0, 0] as const, width: 100, height: 100,
   svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#5b9a39" d="M0 0h100v100H0Z"/>${body}</svg>`,
@@ -52,4 +66,5 @@ const face = (body: string) => ({
 export const reliefs = {
   construction: face(bricks), healthcare: face(cross), engineering: face(cogs),
   hospitality: face(arches), textile: face(weave), agriculture: face(furrows),
+  automotive: face(car), solar: face(panels), welding: face(spark), electrical: face(bolt), elderly: face(care), childcare: face(teddy), housekeeper: face(key), domestic: face(washer),
 };

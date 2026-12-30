@@ -1,43 +1,39 @@
-import type { StillName } from "@/formations/stills";
-import type { Dict, PartnerType } from "@/locales";
+import type { Sector } from "@/formations/sectors";
+import type { Dict } from "@/locales";
 import { PartnerLink } from "../PartnerLink";
 import { Still } from "../Still";
 
-const pattern: Record<PartnerType, StillName> = {
-  institute: "gear", university: "temple", language: "voice", publisher: "shelf", employer: "plinth",
-};
-
-export function Partners({ t }: { t: Dict["partners"] }) {
-  const types = Object.entries(t.types) as [PartnerType, Dict["partners"]["types"][PartnerType]][];
+/** The same list as the sectors: what we do together in each. Works with radio buttons and CSS alone. */
+export function Partners({ t, names }: { t: Dict["partners"]; names: Dict["sectors"]["names"] }) {
+  const all = Object.entries(names) as [Sector, string][];
   return (
-    <section id="collaborazioni" className="partners wrap grid-345 gap-y-12 pt-28 lg:pt-48">
-      <fieldset className="lg:col-span-5">
-        <legend className="contents"><h2 className="text-title">{t.title}</h2></legend>
-        <p className="mt-5 max-w-[26rem] text-xl">{t.text}</p>
-        <div className="mt-8 border-t border-line">
-          {types.map(([key, { name }], i) => (
-            <label key={key} className="group flex cursor-pointer items-center gap-4 border-b border-line py-4 font-display text-xl font-semibold leading-tight tracking-tight text-ink lg:text-2xl">
-              <input type="radio" name="who" id={`p-${key}`} value={key} defaultChecked={i === 0} className="size-6 shrink-0 cursor-pointer appearance-none border-2 border-[#7d8279] bg-paper transition-shadow checked:border-deep checked:bg-green checked:shadow-[0.2rem_0.2rem_0_#26500f]" />
-              {name}
+    <section id="collaborazioni" className="partners wrap grid-345 gap-y-6 pt-28 lg:gap-y-12 lg:pt-40">
+      <style>{all.map(([key]) => `.partners:has(#p-${key}:checked) [data-panel=${key}]`).join() + "{display:block}"}</style>
+      <h2 id="partners-title" className="max-w-[17em] text-title lg:col-span-12 lg:text-[4.2vw]">{t.title}</h2>
+      <fieldset aria-labelledby="partners-title" className="lg:col-span-5">
+        <div className="sector-rail">
+          {all.map(([key, name], i) => (
+            <label key={key} className="sector-choice">
+              <input type="radio" name="who" id={`p-${key}`} value={key} defaultChecked={i === 0} className="sr-only" />
+              <Still name={key} className="w-10 shrink-0 xl:w-11" />
+              <span>{name}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <div className="lg:col-span-6 lg:col-start-7">
-        {types.map(([key, type]) => (
+        {all.map(([key, name]) => (
           <div key={key} data-panel={key} className="partner-panel">
-            <div className="flex h-64 items-end lg:h-88">
-              <Still name={pattern[key]} scene={pattern[key]} className="max-h-full w-auto max-w-full" />
-            </div>
-            <h3 className="sr-only">{type.name}</h3>
-            <div className="mt-10 grid gap-8 lg:grid-cols-2">
+            <Still name={`sector-${key}`} scene={`sector-${key}`} className="mx-auto w-72 lg:-mt-12 lg:w-88" />
+            <h3 className="text-name">{name}</h3>
+            <div className="mt-5 grid gap-6 lg:gap-8 lg:grid-cols-2">
               <div>
                 <h4 className="font-display text-xl font-semibold tracking-tight text-ink">{t.together}</h4>
-                <p className="mt-2">{type.together}</p>
+                <p className="mt-2">{t.types[key]}</p>
               </div>
               <div>
                 <h4 className="font-display text-xl font-semibold tracking-tight text-ink">{t.gain}</h4>
-                <p className="mt-2">{type.gain}</p>
+                <p className="mt-2">{t.gainText}</p>
               </div>
             </div>
             <PartnerLink type={key}>{t.cta}</PartnerLink>

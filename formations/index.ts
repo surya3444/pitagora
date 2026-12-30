@@ -7,7 +7,7 @@ export type Tile = {
   position: Vec3; rotation: Vec3; scale: Vec3;
   /** Rounds and tapers the tile. A plain block when absent. See `loft`. */
   form?: readonly number[];
-  /** Its own colour instead of the green, and a detail drawn on it: 1 cabin windows, 2 cockpit, 3 turbine. */
+  /** Its own colour instead of the green, and a detail drawn on it: 1 cabin windows, 2 cockpit, 3 turbine, 4 flag. */
   paint?: Paint; kind?: number;
 };
 export type Formation = readonly Tile[];
@@ -159,7 +159,8 @@ const legs: Formation = nearest(
 /* ---------- The journey: a plane, nose towards +x ---------- */
 
 // A real airliner in 25 parts: nine rings of fuselage, wings, engines and tail, each still a tile.
-const WHITE: Paint = [0.95, 0.96, 0.955, 1], GREY: Paint = [0.8, 0.82, 0.825, 1], GREEN: Paint = [0.36, 0.63, 0.22, 1], DARK: Paint = [0.13, 0.14, 0.15, 1];
+// In the colours of the Italian flag.
+const WHITE: Paint = [0.95, 0.96, 0.955, 1], GREY: Paint = [0.8, 0.82, 0.825, 1], GREEN: Paint = [0, 0.573, 0.275, 1], RED: Paint = [0.808, 0.169, 0.216, 1], DARK: Paint = [0.13, 0.14, 0.15, 1];
 const plane: Formation = [
   // Fuselage, tail to nose: [start, end, size at both ends, height at both ends, curve]
   ...([[-5.5, -3.95, 0.16, 0.66, 0.36, 0.16, 0.2], [-3.95, -2.5, 0.66, 1, 0.16, 0, 0.55], [-2.5, -1.3], [-1.3, -0.1], [-0.1, 1.1], [1.1, 2.3], [2.3, 3.5],
@@ -176,60 +177,27 @@ const plane: Formation = [
     return [
       span(0.3, 2.4, 0.35, -0.36, 0.34, 2.4, [0.6, 0.58], 0.6, 0.16, GREY),
       span(2.4, 5.05, -0.25, -0.2, 0.2, 1.39, [0.4, 0.38], 0.98, 0.24, GREY),
-      { ...tile([-1.42, 0.4, side * 5.1], [0.78, 0.5, 0.07], [side * 14 * deg, 0, 90 * deg]), form: loft([1, 1], [0.5, 0.6], [0.55, 0], 0.8), paint: GREEN },
-      { ...tile([1.45, -0.98, side * 1.68], [1.6, 0.74, 0.74]), form: loft([0.5, 0.5], [1, 1], [0, 0], 1, 0.75), paint: GREEN },
+      { ...tile([-1.42, 0.4, side * 5.1], [0.78, 0.5, 0.07], [side * 14 * deg, 0, 90 * deg]), form: loft([1, 1], [0.5, 0.6], [0.55, 0], 0.8), paint: side > 0 ? GREEN : RED },
+      { ...tile([1.45, -0.98, side * 1.68], [1.6, 0.74, 0.74]), form: loft([0.5, 0.5], [1, 1], [0, 0], 1, 0.75), paint: side > 0 ? GREEN : RED },
       { ...tile([2.24, -0.98, side * 1.68], [0.07, 0.6, 0.6]), form: loft([1, 1], [1, 1], [0, 0], 1), paint: DARK, kind: 3 },
       { ...tile([0.95, -0.55, side * 1.68], [1.3, 0.4, 0.12]), form: loft([1, 1], [0.6, 0.7], [-0.2, 0], 0.6), paint: GREY },
       span(0.12, 1.95, -4.35, 0.3, 0.14, 1.15, [0.55, 0.45], 0.62, 0.1, GREY),
     ];
   }),
-  { ...tile([-4.2, 1.35, 0], [1.95, 1.65, 0.17], [0, 0, 90 * deg]), form: loft([1, 1], [0.48, 0.5], [0.46, 0], 0.9), paint: GREEN },
-  { ...tile([-3.1, 0.5, 0], [1.5, 0.5, 0.13]), form: loft([1, 1], [0.05, 0.6], [-0.3, 0], 0.7), paint: GREEN },
+  { ...tile([-4.2, 1.35, 0], [1.95, 1.65, 0.17], [0, 0, 90 * deg]), form: loft([1, 1], [0.48, 0.5], [0.46, 0], 0.9), paint: WHITE, kind: 4 },
+  { ...tile([-3.1, 0.5, 0], [1.5, 0.5, 0.13]), form: loft([1, 1], [0.05, 0.6], [-0.3, 0], 0.7), paint: RED },
 ];
+
+// Its parts land as the railing of the bridge: 24 balusters and the handrail, in metres (see components/bridge).
+const STONE: Paint = [1.12, 0.94, 0.76, 1];
+const railing: Formation = nearest(plane, [
+  ...range(24, (i) => ({ ...tile([-5 + (10 * (i + 1.5)) / 26, 0.485, 0], [0.63, 0.2, 0.2], [0, 0, 90 * deg]), form: loft([0.92, 0.92], [0.55, 0.55], [0, 0], 1), paint: STONE })),
+  { ...tile([0, 0.88, 0], [9.36, 0.16, 0.38]), paint: STONE },
+], [0, 24]);
 
 /* ---------- Programmes ---------- */
 
-const ARCH = 11, RADIUS = 7.95, HALF = 58 * deg;
-const bridge: Formation = [
-  ...range(12, (i) => tile([(i - 5.5) * 1.42, 0.62, 0], [1.36, 0.36, 2.4])),
-  ...range(ARCH, (i) => {
-    const a = -HALF + (i / (ARCH - 1)) * 2 * HALF;
-    return tile([RADIUS * sin(a), RADIUS * cos(a) - RADIUS - 0.06, 0], [1.5, 0.92, 1.9], [0, 0, -a]);
-  }),
-  tile([-7.9, -2.1, 0], [1.3, 4.9, 2.4]),
-  tile([7.9, -2.1, 0], [1.3, 4.9, 2.4]),
-];
-
-const bubble = (x: number, y: number, z: number, flip: 1 | -1): Tile[] => [
-  ...range(3, (i) => tile([x + (i - 1) * 1.2, y + 0.5, z], [1.14, 0.94, 0.4])),
-  ...range(4, (i) => tile([x + (i - 1.5) * 0.9, y - 0.5, z], [0.84, 0.94, 0.4])),
-  tile([x + flip * 1.1, y - 1.2, z], [0.62, 0.62, 0.4], [0, 0, 45 * deg]),
-];
-const speech: Formation = [
-  ...bubble(-1.3, 1.75, 0, -1), ...bubble(1.3, 0.3, 0.42, 1), ...bubble(-1.3, -1.15, 0.84, -1),
-  tile([0.95, -1.65, 0.84], [0.84, 0.94, 0.4]),
-];
-
-// 25 thin pages turning around one spine.
-const bookAt = (time: number): Formation => range(25, (i) => {
-  // Now and then a gust lifts the pages, one after the other.
-  const s = i / 24, gust = sin(PI * Math.min(1, Math.max(0, ((time % 7) - 1 - (1 - s) * 1.6) / 1.5)));
-  const a = (10 + 160 * (s + 0.09 * sin(2 * PI * s)) + gust * 13 * sin(PI * s)) * deg;
-  return tile([2.05 * cos(a), 2.05 * sin(a), 0], [3.9, 0.07, 5], [0, 0, a]);
-});
-
-const book = bookAt(0);
-
-const stepsAt = (time: number): Formation => range(25, (i) => {
-  const col = i % 5, row = Math.floor(i / 5), h = 0.7 * (col + 1) + 0.16 * sin(time * 1.5 - col * 0.9 - row * 0.5) * Math.min(1, time);
-  return tile([(col - 2) * 1.25, h / 2, (row - 2) * 0.95], [1.2, h, 0.9]);
-});
-const steps = stepsAt(0);
-
-/** Programmes that keep moving: seconds to a formation. */
-export const moving = { book: bookAt, steps: stepsAt };
-
-/* ---------- Sectors: a closed cube, four tiles per face, one inside ---------- */
+/* ---------- A closed cube: four tiles per face, one inside. The 404 page ---------- */
 
 const cube: Formation = [
   ...range(24, (i) => {
@@ -243,45 +211,8 @@ const cube: Formation = [
   tile([0, 0, 0], [2, 2, 2]),
 ];
 
-/* ---------- One pattern per partner type ---------- */
-
-const gear: Formation = [
-  ...range(16, (i) => {
-    const a = (i / 16) * 2 * PI, r = i % 2 ? 2.3 : 2.62;
-    return tile([r * cos(a), r * sin(a), 0], [i % 2 ? 0.75 : 1.4, 0.86, 0.6], [0, 0, a]);
-  }),
-  ...grid(3, 0, 0, 2.3, 0.6, 0, GAP),
-];
-
-const temple: Formation = [
-  ...range(5, (i) => tile([0, 3.1 + i * 0.32, 0], [6.4 - i * 1.3, 0.3, 1.6])),
-  ...range(15, (i) => tile([((i % 5) - 2) * 1.35, 0.5 + Math.floor(i / 5) * 0.96, 0], [0.66, 0.92, 0.66])),
-  ...range(5, (i) => tile([(i - 2) * 1.44, -0.2, 0], [1.4, 0.36, 2])),
-];
-
-// Sound leaving a mouth: 1 + 3 + 5 + 7 + 9 = 25.
-const voice: Formation = range(5, (r) =>
-  range(2 * r + 1, (k) => {
-    const n = 2 * r + 1, a = n === 1 ? 0 : (-46 + (92 * k) / (n - 1)) * deg, R = r * 1.25;
-    return tile([R * cos(a), R * sin(a), 0], [0.72, r ? Math.max(0.5, (R * 92 * deg) / (n - 1) - 0.14) : 0.9, 0.5], [0, 0, a]);
-  }),
-).flat();
-
-const shelf: Formation = [
-  ...range(24, (i) => {
-    const h = [2.5, 3.1, 2.8, 3.4, 2.6, 3][(i * 5 + Math.floor(i / 6)) % 6]!;
-    return tile([(i - 11.5) * 0.3, h / 2, 0], [0.26, h, 1.9]);
-  }),
-  tile([0, -0.16, 0], [7.8, 0.28, 2.3]),
-];
-
-// Work stands on training: 9 tiles on 16.
-const plinth: Formation = [
-  ...grid(4, 0, 0, 4, 0.9, 0, GAP), ...grid(3, 0, 0, 3, 0.9, 0, GAP),
-].map((t, i) => tile([t.position[0], i < 16 ? 0 : 0.95, -t.position[1]], [t.scale[0], t.scale[2], t.scale[1]]));
-
 export const formations = {
-  logo, hero, equation, legs, square, ajar: ajar(55), open: ajar(108), gateway, plane, bridge, speech, book, steps, cube, gear, temple, voice, shelf, plinth,
+  logo, hero, equation, legs, square, ajar: ajar(55), open: ajar(108), gateway, plane, railing, cube,
 } satisfies Record<string, Formation>;
 
 /** How the mark is turned in the hero, in degrees. Shared by the still and the 3D scene. */

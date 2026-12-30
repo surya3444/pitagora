@@ -6,7 +6,7 @@ export function Flight({ t }: { t: Dict["flight"] }) {
   return (
     <section data-pin className="flight">
       <div aria-hidden className="sky">
-        <Photo name="sky" across="120vw" />
+        <Photo name="sky" across="120vw" size={[2200, 1473, 1000]} />
         <div className="cloud cloud-far" />
       </div>
       <div className="flight-pin wrap grid-345 items-center gap-y-10 py-24 lg:py-36" data-scene="flight">
@@ -14,7 +14,7 @@ export function Flight({ t }: { t: Dict["flight"] }) {
           <h2 className="text-title">{t.title}</h2>
           <p className="mt-6 max-w-[28rem] text-xl text-ink">{t.text}</p>
         </div>
-        <img src="/photos/plane.webp" width={1200} height={439} alt="" loading="lazy" decoding="async" className="flight-still h-auto w-full lg:col-span-7" />
+        <img src="/photos/plane.webp" width={1200} height={343} alt="" loading="lazy" decoding="async" className="flight-still h-auto w-full lg:col-span-7" />
         <div aria-hidden className="cloud cloud-near" />
         <div aria-hidden className="flight-route">
           <svg><path /><path /><path /><path /></svg>

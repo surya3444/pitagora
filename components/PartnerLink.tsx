@@ -1,6 +1,6 @@
 "use client";
 
-/** Goes to the contact form and fills in the partner type. */
+/** Goes to the contact form and fills in the sector. */
 export function PartnerLink({ type, children }: { type: string; children: React.ReactNode }) {
   return (
     <a

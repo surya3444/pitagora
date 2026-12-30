@@ -1,17 +1,20 @@
 import { gsap } from "gsap";
 import type Lenis from "lenis";
 import { Matrix4, PerspectiveCamera, Quaternion, Vector3, type Vector4 } from "three";
-import { formations as f, moving, GATE_STEP, HERO_POSE, LOGO_CENTRE, LOGO_UNIT, SQUARE_AT } from "@/formations";
+import { formations as f, GATE_STEP, HERO_POSE, LOGO_CENTRE, LOGO_UNIT, SQUARE_AT } from "@/formations";
 import { sectors, type Sector } from "@/formations/sectors";
-import { cubeView, lavoro, sectorViews, views } from "@/formations/views";
+import { live } from "@/formations/live";
+import { lavoro, sectorViews } from "@/formations/views";
+import { EYE, RAIL, view } from "../bridge/view";
 import { INTRO_HOME } from "../intro";
+import { createGallery } from "./gallery";
 import { COUNT, createTiles } from "./tiles";
 import { clamp, compose, copyWorld, createWorld, fly, lerp, loose, smooth, type Flight, type Pose, type World } from "./world";
 
 const RAD = Math.PI / 180;
-/** Below this height the pinned scenes do not fit, so the page keeps its drawings. */
-const ROOM = "(min-height: 560px)";
-const { abs, exp, floor, hypot, max, min, sin, tan, tanh } = Math;
+/** On smaller screens the pinned scenes do not fit, so the page keeps its drawings. */
+const ROOM = "(min-width: 64rem) and (min-height: 560px), (min-width: 360px) and (min-height: 640px)";
+const { abs, atan, exp, floor, hypot, max, min, sin, tan, tanh } = Math;
 
 type Spring = { x: number; v: number };
 const spring = (): Spring => ({ x: 0, v: 0 });
@@ -34,7 +37,7 @@ type Station = { name: string; el: HTMLElement; pin: HTMLElement | null; slot?: 
  * and 4, 40% of the way", and the 25 tiles are placed from it. Then a frame is drawn, but only
  * if something changed.
  */
-export function createDirector(scroll: Lenis) {
+export function createDirector(scroll: Lenis, canvas: HTMLElement) {
   const tiles = createTiles();
   const camera = new PerspectiveCamera(2);
   const root = document.documentElement;
@@ -140,15 +143,18 @@ export function createDirector(scroll: Lenis) {
   const noSelect = (e: Event) => { if (drag || pointer.over) e.preventDefault(); };
   const touched = () => { dirty = true; };
 
-  /* ---- Choices: a sector or a partner type. The tiles rebuild from wherever they are. ---- */
-  let sector: Sector | undefined, since = 0; // on the ambient clock
+  /* ---- Choices: a sector or a partner type ---- */
+  const gallery = createGallery(), frame = all.find((s) => s.name === "sectors")?.el;
   const readSector = () => {
-    const next = document.querySelector<HTMLInputElement>("input[name=sector]:checked")?.value as Sector | undefined;
-    if (next === sector) return;
-    sector = next;
-    since = clock;
-    if (stations[floor(place + 0.5)]?.name === "sectors") rebuild();
+    const input = document.querySelector<HTMLInputElement>("input[name=sector]:checked"), at = input?.closest("label")?.getBoundingClientRect();
+    if (input && frame) gallery.choose(input.value as Sector, frame.getBoundingClientRect(), at && { x: at.left, y: at.top + at.height / 2 });
     dirty = true;
+  };
+  readSector();
+  // The photo is on its way before the click.
+  const soon = (e: Event) => {
+    const input = (e.target as Element).closest?.("label")?.querySelector<HTMLInputElement>("input[name=sector]");
+    if (input && "scenes" in root.dataset) void gallery.want(input.value as Sector);
   };
   const changed = (e: Event) => {
     if ((e.target as HTMLInputElement).name === "sector") readSector();
@@ -165,6 +171,7 @@ export function createDirector(scroll: Lenis) {
   addEventListener("selectstart", noSelect, { signal });
   addEventListener("scroll", () => { moved = dirty = true; lastScroll = performance.now(); }, { signal, passive: true });
   addEventListener("change", changed, { signal });
+  addEventListener("pointerover", soon, { signal, passive: true });
   addEventListener("reset", reset, { signal });
   const observer = new ResizeObserver(touched);
   observer.observe(document.body);
@@ -362,11 +369,56 @@ export function createDirector(scroll: Lenis) {
     const all = String(dayAt === 9 || place >= stations.findIndex((s) => s.name === "flight") - 0.6);
     if (sky.parentElement!.dataset.open !== all) sky.parentElement!.dataset.open = all;
     if (!seen) return;
+    // Its words and trails stay behind when the bridge comes up.
+    sky.parentElement!.style.setProperty("--leave", smooth((1 - pin.bottom / innerHeight) / 0.3).toFixed(3));
     sky.style.transform = `translateY(${min(0, pin.bottom - innerHeight).toFixed(1)}px)`;
     sky.style.setProperty("--along", (gate * 0.4 + (progress.get("flight") ?? 0) * 0.6).toFixed(4));
   };
 
+  const LANDED = 0.012; // share of the bridge scrolled when stone takes over
+  // The parts of the plane land where the bridge still misses its railing.
+  const railingScene = (out: World, s: Station) => {
+    const r = s.el.getBoundingClientRect(), metre = r.height / view.tall, far = EYE / (EYE + RAIL);
+    compose(out, f.railing, {
+      unit: metre * far, x: r.left + r.width / 2 + (view.bay - view.x) * metre * far - width / 2,
+      y: height / 2 - r.bottom + (1.7 - view.low - view.y * far) * metre, fov: 26,
+    });
+  };
+
+  /** Stone takes over once every part is in place, and the walk tells its story. Returns how visible the tiles are. */
+  const BEATS = 6;
+  const showBridge = () => {
+    const i = stations.findIndex((s) => s.name === "bridge");
+    if (i < 0) return 1;
+    const { el, pin } = stations[i]!, p = progress.get("bridge") ?? 0;
+    view.built = !view.tall || (place >= i && p > LANDED);
+    el.style.setProperty("--top", `${clamp(pin!.getBoundingClientRect().top / (0.28 * innerHeight)) * 28}svh`);
+    const beat = String(1 + min(BEATS - 1, floor(max(0, p - 0.04) / (0.96 / BEATS))));
+    if (pin!.dataset.beat !== beat) pin!.dataset.beat = beat;
+    return place === i && p < LANDED + 0.03 ? 1 - smooth((p - LANDED) / 0.03) : 1;
+  };
+
   const sway = (size: number) => size * 3 * sin(clock * 0.5);
+
+  let photoBox: [number, number, number, number] = [0.5, 0.5, 1, 1]; // the photo on screen: centre and half size
+  /** Tiles inside a photograph, seen through the camera that took it. */
+  const shelves = (out: World, s: Station) => {
+    const frame = s.el.querySelector<HTMLElement>(".live-frame")!;
+    frame.style.scale = String(1.03 + 0.03 * sin(clock * 0.22)); // a slow breath of the camera, for the photo and the tiles alike
+    const box = frame.getBoundingClientRect(), k = box.width / 1800, edge = s.el.getBoundingClientRect();
+    photoBox = [(edge.left + edge.width / 2) / width, 1 - (edge.top + edge.height / 2) / height, edge.width / 2 / width, edge.height / 2 / height];
+    const on = ([u, v]: readonly [number, number]) => [box.left + u * k - width / 2, height / 2 - box.top - v * k] as const;
+    const [x, y] = on(live.at);
+    compose(out, live.play(clock > 0.5 ? clock - 0.5 : live.still), {
+      unit: live.unit * k, x, y, plane: "wall", base: live.base, tone: live.tone, tint: live.tint, eye: on(live.centre), fov: (2 * atan(height / 2 / (live.lens * k))) / RAD, fence: 1,
+    });
+  };
+  /** Tiles that are a photograph. */
+  const photoScene = (out: World, s: Station) => {
+    const box = s.el.getBoundingClientRect(), x = box.left + box.width / 2 - width / 2, y = height / 2 - box.top - box.height / 2;
+    compose(out, gallery.formation(box, clock), { unit: box.width / 5, x, y, eye: [x, y], fov: 26, photo: 1 });
+    gallery.dress(tiles.look.tile, box, [0.0032 * yaw.x + 0.012 * sin(clock * 0.31), 0.004 * pitch.x + 0.008 * sin(clock * 0.23 + 1)]);
+  };
 
   const scene = (out: World, s: Station) => {
     const p = progress.get(s.name) ?? 0;
@@ -374,20 +426,18 @@ export function createDirector(scroll: Lenis) {
     if (s.name === "theorem") return theoremScene(out, s, p);
     if (s.name === "gateway") return gatewayScene(out, s, p);
     if (s.name === "flight") return flightScene(out, s, p);
+    if (s.name === "bridge" && p < LANDED + 0.03 && view.tall) return railingScene(out, s);
+    // The rest of the walk needs no tiles: they wait beside the page.
+    if (s.name === "bridge") return void compose(out, f.plane, { unit: 0.03 * min(innerWidth, innerHeight * 1.6), x: width * 0.85, y: height * 0.35, yaw: -20, pitch: 13, roll: 8, fov: 26 });
     if (s.name === "contact") return void compose(out, f.logo, { ...slotPose(s), depth: 0 });
-    if (s.name === "sectors") {
-      const v = sector ? sectorViews[sector] : cubeView, pale = v.pale;
-      return void compose(out, sector ? sectors[sector](clock > since ? max(0, clock - since - 0.5) : sectorViews[sector].still) : f.cube, {
-        ...slotPose(s), yaw: v.yaw! + yaw.x + sway(1), pitch: v.pitch! + pitch.x, plane: v.shadow, base: "base" in v ? v.base as number : undefined, fov: 14, tone: pale && ((i) => (pale(i) ? -1 : 0)),
+    if (s.name.startsWith("sector-")) {
+      const one = s.name.slice(7) as Sector, v = sectorViews[one], pale = v.pale;
+      return void compose(out, sectors[one](clock > 0.5 ? clock - 0.5 : v.still), {
+        ...slotPose(s), yaw: v.yaw! + yaw.x + sway(1), pitch: v.pitch! + pitch.x, plane: v.shadow, base: v.base, fov: 14, tone: pale && ((i) => (pale(i) ? -1 : 0)),
       });
     }
-    const v = views[s.name as keyof typeof views] as (typeof views)["plinth"], name = s.name as keyof typeof views;
-    compose(out, name in moving ? moving[name as keyof typeof moving](clock) : v.of, {
-      ...slotPose(s), yaw: v.yaw! + yaw.x * 0.6 + sway(0.7), pitch: v.pitch! + pitch.x * 0.6, plane: v.shadow, fov: 12, tone: v.deep && ((i) => (v.deep!(i) ? 1 : 0)),
-      roll: name === "gear" ? clock * 9 : 0,
-      // Speech: the bubbles take turns. Voice: the sound runs through the bars.
-      lift: name === "speech" ? (i) => 0.4 * max(0, sin(clock * 1.5 - min(2, floor(i / 8)) * 2.1)) : name === "voice" ? (i) => 0.28 * sin(clock * 2.4 - i * 0.5) * min(1, clock) : undefined,
-    });
+    if (s.name === "sectors") return photoScene(out, s);
+    shelves(out, s);
   };
 
   /* ---- Rebuilding on the spot, after a choice or a long jump ---- */
@@ -441,12 +491,16 @@ export function createDirector(scroll: Lenis) {
       progress.set(s.name, abs(want - have) < 1e-4 ? want : lerp(have, want, ease));
       alive = true;
     }
-    const here = stations[floor(place + 0.5)]?.name;
+    const here = stations[floor(place + 0.5)]?.name, photos = stations.findIndex((s) => s.name === "sectors");
+    if (frame && photos > 0 && abs(place - photos) < 1.2) {
+      alive = gallery.tick(dt, frame.getBoundingClientRect(), devicePixelRatio, pointer) || alive;
+      frame.toggleAttribute("data-dim", gallery.open === 1);
+    }
     // Scenes that live on their own. The proof, the gateways and the final logo wait for the reader.
-    if (!paused() && here && !/theorem|gateway|contact/.test(here)) alive = true;
+    if (!paused() && here && !/theorem|gateway|bridge|contact/.test(here)) alive = true;
     const list = stations.map((s) => s.name).join();
     if (list !== names) {
-      if (names && stations.length > 1 && names.includes("theorem") && /gear|temple|voice|shelf|plinth/.test(here ?? "")) rebuild();
+      if (names && stations.length > 1 && names.includes("theorem") && here?.startsWith("sector-")) rebuild();
       names = list;
       alive = true;
     }
@@ -471,11 +525,12 @@ export function createDirector(scroll: Lenis) {
       visible ||= abs(x) < width / 2 + reach && abs(y) < height / 2 + reach;
       mesh.setMatrixAt(k, matrix.compose(near.set(x, y, now.p[k * 3 + 2]!), quat.fromArray(now.q, k * 4), one));
     }
-    const { size, tone, paint, kind, formA, formB } = attributes;
+    const { size, tone, paint, kind, photo, formA, formB } = attributes;
     size.array.set(now.s);
     tone.array.set(now.tone);
     paint.array.set(now.paint);
     kind.array.set(now.kind);
+    photo.array.set(now.photo);
     for (let k = 0; k < COUNT; k++) { formA.array.set(now.form.subarray(k * 8, k * 8 + 4), k * 4); formB.array.set(now.form.subarray(k * 8 + 4, k * 8 + 8), k * 4); }
     mesh.instanceMatrix.needsUpdate = true;
     for (const x of Object.values(attributes)) x.needsUpdate = true;
@@ -497,25 +552,32 @@ export function createDirector(scroll: Lenis) {
     look.ground.copy(now.ground);
     look.up.copy(now.up);
     look.sky.strength!.value = now.shade < 0.01 ? 0 : now.shade;
+    look.sky.fence!.value = now.fence;
+    (look.sky.room!.value as Vector4).set(...photoBox);
     look.sky.flood!.value = now.flood;
     (look.sky.day!.value as Vector4).set(day[0], day[1], dayAt === 9 ? 9 : dayAt / width, dayAt === 9 ? 9 : dayAt / height);
     if (!dayAt) (look.sky.day!.value as Vector4).set(-9, -9, 0, 0);
-    lens(now.fov);
+    look.tile.tint!.value = now.tint;
+    lens(now.fov, now.eye.x, now.eye.y);
     showSky();
+    canvas.style.opacity = String(showBridge());
     return visible;
   };
   const startOf = createWorld(), endOf = createWorld();
   const matrix = new Matrix4(), one = new Vector3(1, 1, 1), quat = new Quaternion();
 
   /** One unit is one CSS pixel at the page plane, whatever the lens. */
-  const lens = (fov: number) => {
+  const lens = (fov: number, x = 0, y = 0) => {
     const distance = height / 2 / tan((fov / 2) * RAD);
-    if (camera.fov === fov && camera.position.z === distance) return;
+    if (camera.fov === fov && camera.position.x === x && camera.position.y === y && camera.position.z === distance) return;
     camera.fov = fov;
     camera.near = max(4, distance - 5000);
     camera.far = distance + max(5000, 9 * distance * (fov > 10 ? 1 : 0));
-    camera.position.z = distance;
+    camera.position.set(x, y, distance);
     camera.updateProjectionMatrix();
+    // Standing off centre, it still shows the page plane where it is.
+    camera.projectionMatrix.elements[8] = (-2 * x) / width;
+    camera.projectionMatrix.elements[9] = (-2 * y) / height;
   };
 
   let seen = true;
@@ -559,6 +621,7 @@ export function createDirector(scroll: Lenis) {
       events.abort();
       observer.disconnect();
       tiles.dispose();
+      gallery.dispose();
     },
   };
 }

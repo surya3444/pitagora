@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { lang, other, site, sites, t } from "../locales";
 
 const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 
@@ -12,7 +13,7 @@ const fill = async (page: Page) => {
   await page.locator("#consent").check();
 };
 
-for (const path of ["/", "/en", "/privacy", "/en/cookie", "/missing"])
+for (const path of ["/", "/privacy", "/cookie", "/missing"])
   for (const [name, viewport] of Object.entries(sizes))
     test(`${path} on ${name}: accessible, clean console, no sideways scroll`, async ({ page }) => {
       const problems: string[] = [];
@@ -26,85 +27,106 @@ for (const path of ["/", "/en", "/privacy", "/en/cookie", "/missing"])
       if (path !== "/missing") expect(problems).toEqual([]);
     });
 
+test("the menu stays on one line on a small laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  for (const a of await page.locator("header nav:visible a").all()) expect((await a.boundingBox())!.height, await a.innerText()).toBeLessThan(50);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+});
+
 test("page still fits at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("languages, canonical links and unknown addresses", async ({ page, request }) => {
+test("one language per site, linked to the other domain", async ({ page, request }) => {
+  for (const path of ["/", "/privacy"]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    expect(new URL((await page.locator("link[rel=canonical]").getAttribute("href"))!).href).toBe(site + path);
+    for (const l of [lang, other]) expect(new URL((await page.locator(`link[hreflang=${l}]`).getAttribute("href"))!).href).toBe(sites[l] + path);
+    const link = page.getByRole("banner").getByRole("link", { name: t.nav.otherLanguage });
+    expect(new URL((await link.getAttribute("href"))!).href).toBe(sites[other] + path);
+  }
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "it");
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute("href", /pitagoraculturaeformazione\.com\/?$/);
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute("href", /\/en$/);
-  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Training is the gateway/);
-  expect((await request.get("/missing")).status()).toBe(404);
-  for (const p of ["/it", "/it/privacy", "/it/cookie"]) expect((await request.get(p, { maxRedirects: 0 })).status()).toBe(308);
-  expect(await (await request.get("/sitemap.xml")).text()).toContain("/en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.hero.title.join(" "));
+  for (const p of ["/missing", "/it", "/en"]) expect((await request.get(p)).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(`<loc>${site}/</loc>`);
+  expect(await (await request.get("/robots.txt")).text()).toContain(`${site}/sitemap.xml`);
 });
 
 test("skip link comes first and works", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Vai al contenuto" })).toBeFocused();
+  await expect(page.getByRole("link", { name: t.skip })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
 });
 
 test("partner choice shows its panel by keyboard and fills in the form", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#p-institute").focus();
+  await page.locator("#p-construction").focus();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[data-panel=university]")).toBeVisible();
-  await expect(page.locator("[data-panel=institute]")).toBeHidden();
-  await page.locator("[data-panel=university]").getByRole("link").click();
-  await expect(page.locator("#partner")).toHaveValue("university");
+  await expect(page.locator("[data-panel=healthcare]")).toBeVisible();
+  await expect(page.locator("[data-panel=construction]")).toBeHidden();
+  await page.locator("[data-panel=healthcare]").getByRole("link").click();
+  await expect(page.locator("#partner")).toHaveValue("healthcare");
+});
+
+test("every sector says what we do together, and can be chosen in the form", async ({ page }) => {
+  await page.goto("/");
+  for (const [key, name] of Object.entries(t.sectors.names)) {
+    await page.locator(`label:has(#p-${key})`).click();
+    const panel = page.locator("[data-panel]:visible");
+    await expect(panel).toHaveCount(1);
+    await expect(panel.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(panel).toContainText(t.partners.types[key as keyof typeof t.partners.types]);
+  }
+  expect(await page.locator("#partner option:not([disabled])").allTextContents()).toEqual([...Object.values(t.sectors.names), t.contact.form.other]);
 });
 
 test("partner choice works without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("http://localhost:3210/");
-  await page.locator("#p-employer").check();
-  await expect(page.locator("[data-panel=employer]")).toBeVisible();
+  await page.locator("label:has(#p-domestic)").click();
+  await expect(page.locator("[data-panel=domestic]")).toBeVisible();
 });
 
 test("form: inline errors, honest failure, success", async ({ page }) => {
   await page.goto("/");
-  const send = page.getByRole("button", { name: "Invia il messaggio" });
+  const send = page.getByRole("button", { name: t.contact.form.submit });
   await send.click();
   await expect(page.locator("#name")).toBeFocused();
   await expect(page.locator("form [id$=-error]")).toHaveCount(7);
   await fill(page);
-  await page.locator("#partner").selectOption("employer");
+  await page.locator("#partner").selectOption("welding");
   await expect(page.locator("form [id$=-error]")).toHaveCount(0);
 
   await page.route("/api/contact", (r) => r.fulfill({ status: 503 }));
   await send.click();
-  await expect(page.locator("form [role=alert]")).toContainText("non è partito");
+  await expect(page.locator("form [role=alert]")).toContainText(t.contact.form.failure);
   await expect(page.locator("#message")).toHaveValue("Prova");
 
   let body: Record<string, string> = {};
   await page.route("/api/contact", (r) => { body = r.request().postDataJSON(); return r.fulfill({ status: 200 }); });
   await send.click();
-  await expect(page.getByRole("heading", { name: "Messaggio inviato." })).toBeFocused();
-  expect(body).toMatchObject({ partner: "employer", lang: "it", email: "test@example.org" });
+  await expect(page.getByRole("heading", { name: t.contact.form.successTitle })).toBeFocused();
+  expect(body).toMatchObject({ partner: "welding", lang, email: "test@example.org" });
 });
 
 test("mobile menu opens, closes with Escape and follows links", async ({ page }) => {
   await page.setViewportSize(sizes.mobile);
   await page.goto("/");
-  const open = page.getByRole("button", { name: "Menu" });
+  const open = page.getByRole("button", { name: t.nav.menu });
   await open.click();
   await expect(page.locator("#menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#menu")).toBeHidden();
   await open.click();
-  await page.locator("#menu").getByRole("link", { name: "Settori" }).click();
+  await page.locator("#menu").getByRole("link", { name: t.nav.sectors }).click();
   await expect(page.locator("#menu")).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Sei settori" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: t.sectors.title })).toBeInViewport();
 });
 
 test("weight and speed on simulated 4G", async ({ page }) => {

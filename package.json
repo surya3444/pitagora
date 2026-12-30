@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "dev:en": "NEXT_PUBLIC_LANG=en next dev",
     "brand": "node scripts/brand.mjs",
     "prebuild": "npm run brand",
     "build": "next build",
+    "build:it": "NEXT_PUBLIC_LANG=it npm run build",
+    "build:en": "NEXT_PUBLIC_LANG=en npm run build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test"

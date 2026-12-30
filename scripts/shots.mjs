@@ -1,16 +1,17 @@
-// node scripts/shots.mjs [base url] : viewport screenshots down the whole page, desktop and mobile.
+// node scripts/shots.mjs [base url] : viewport screenshots down the whole page, desktop and mobile, in the language of that build.
 import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 mkdirSync("screenshots", { recursive: true });
 const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : [] });
-await Promise.all([["it", "/", 1440, 900], ["it", "/", 390, 844], ["en", "/en", 1440, 900], ["en", "/en", 390, 844]].map(async ([lang, path, width, height]) => {
+await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } }));
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log(lang, width, m.text()));
-  page.on("pageerror", (e) => console.log(lang, width, e.message));
-  await page.goto(base + path, { waitUntil: "networkidle" });
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log(width, m.text()));
+  page.on("pageerror", (e) => console.log(width, e.message));
+  await page.goto(base, { waitUntil: "networkidle" });
+  const lang = await page.locator("html").getAttribute("lang");
   await page.waitForFunction(() => "scenes" in document.documentElement.dataset);
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);

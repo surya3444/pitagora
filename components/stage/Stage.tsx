@@ -24,7 +24,7 @@ function Director() {
 
   useEffect(() => {
     const lenis = new Lenis({ autoRaf: false, anchors: true, prevent: (node) => node.id === "menu" });
-    const d = (director.current = createDirector(lenis));
+    const d = (director.current = createDirector(lenis, gl.domElement));
     // A device that cannot keep up gets fewer pixels instead of fewer frames.
     let sharp = gl.getPixelRatio(), frames = 0, spent = 0;
     const tick = (time: number, delta: number) => {

@@ -29,5 +29,5 @@ const { default: sharp } = await import("sharp");
 const { readFileSync } = await import("node:fs");
 const mark = readFileSync(new URL("../public/pitagora-mark.svg", import.meta.url), "utf8").match(/<path[^>]*>/g).join("");
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="-73 -44 1230 646"><path fill="#fff" d="M-80-80h1300v800H-80Z"/><g fill="#6CAF46">${mark}</g><path fill="#434247" d="${d}"/></svg>`;
-await sharp(Buffer.from(og)).png().toFile(new URL("../app/[lang]/opengraph-image.png", import.meta.url).pathname.replaceAll("%5B", "[").replaceAll("%5D", "]"));
+await sharp(Buffer.from(og)).png().toFile(new URL("../app/opengraph-image.png", import.meta.url).pathname);
 writeFileSync(new URL("../app/icon.svg", import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 95 323 323" fill="#6CAF46">${mark}</svg>\n`);

@@ -72,46 +72,40 @@ const en: Dict = {
     title: "What Pitagora does",
     immigrants: {
       name: "Pitagora for Immigrants",
-      lead: "A bridge between Italian companies that need staff and people who want to work in Italy. The training takes place in their home country, before they leave.",
+      lead: "We are a training institution in Monza, Italy: a bridge between Italian companies that need staff and people who want to work in Italy. The training takes place in their home country, before they leave.",
       facts: [
         {
           term: "What people study",
           text: "Over 100 hours of Italian, civic education, workers’ rights and duties, and workplace safety, plus technical modules aligned with Italy’s Atlante delle Professioni.",
         },
         {
+          term: "How they study",
+          text: "On a Moodle platform developed for us, with scheduled video lectures, digital textbooks, competency assessments and live tutors.",
+        },
+        {
           term: "Routes of entry",
           // CLIENT TO CONFIRM: legal routes
           text: "We work with the routes set out in Italian law: Art. 23 (Decreto Cutro), Decreto Flussi and Tirocini Formativi, which are structured training internships.",
         },
-        {
-          term: "How they study",
-          text: "On a Moodle platform developed for us, with scheduled video lectures, digital textbooks, competency assessments and live tutors.",
-        },
       ],
-      candidates: "Looking for a path for yourself? The dedicated portal is here.",
-      link: "pitagoraforimmigrants.com",
-    },
-    teachers: {
-      name: "Teacher training and CLIL",
-      // CLIENT TO CONFIRM: CLIL certification and accreditation
-      text: "Continuing education designed around teachers, faculty members and school networks: modern teaching methods, digital classroom tools, inclusive learning. The CLIL certification tracks train them to teach their own subject in another language.",
-      languages: ["English", "German", "French"],
-      languagesLabel: "Languages of the CLIL tracks",
+      gainsLabel: "What you get",
+      gains: {
+        // CLIENT TO CONFIRM: what candidates and companies are promised
+        worker: { term: "If you are looking for work", text: "Language, safety and technical skills before you leave, a training certificate, and a tutor after you arrive." },
+        company: { term: "If you are looking for staff", text: "People already trained in the language, safety and work culture of Italy, supported through legal entry and onboarding at your company." },
+      },
+      link: "pitagoraindia.com",
     },
     materials: {
       name: "Learning materials in local languages",
       text: "Textbooks in local languages often become outdated. We work with school principals, academic directors and publishers so that students have current, age-appropriate textbooks and learning aids, written in their own language.",
     },
-    corporate: {
-      name: "Corporate training and tax credits",
-      // CLIENT TO CONFIRM: tax credit advisory wording
-      text: "We help companies identify, generate and recover Italian training tax credits (Crediti d’Imposta Formazione) while their staff learn new skills.",
-    },
   },
   sectors: {
-    title: "Six sectors, six faces.",
-    text: "Choose a sector and the tiles get to work. We train people for each one, with its own technical modules.",
-    close: "Close the cube",
+    title: "Our sectors.",
+    text: "Choose a sector or a profession. We train people for each one, with its own technical modules.",
+    groups: ["Sectors", "More professions"],
+    rolesLabel: "Job roles",
     names: {
       construction: "Construction",
       healthcare: "Healthcare and social assistance",
@@ -119,45 +113,49 @@ const en: Dict = {
       hospitality: "Hospitality and tourism",
       textile: "Textile manufacturing",
       agriculture: "Agriculture",
+      automotive: "Car repair and auto electrics",
+      solar: "Solar panel installers",
+      welding: "Welders",
+      electrical: "Electricians",
+      elderly: "Elderly care and live-in carers",
+      childcare: "Childcare (babysitting)",
+      housekeeper: "Executive housekeeper",
+      domestic: "Domestic worker (colf)",
+    },
+    roles: {
+      healthcare: ["Nurse", "Physiotherapist", "Midwife", "Healthcare assistant (OSS)", "Social care assistant (OSA)"],
+      hospitality: [
+        "Cook / Assistant cook", "Pizza chef / Assistant pizza chef", "Pastry chef / Assistant pastry chef", "Waiter",
+        "Barista / Bartender", "Dishwasher / Kitchen porter", "Night porter", "Room attendant / Housekeeping staff",
+      ],
     },
   },
   partners: {
-    title: "Who are you?",
-    text: "Choose your organisation and see what we can build together.",
+    title: "Choose your sector and discover what we can build together.",
     together: "What we do together",
     gain: "What you gain",
     cta: "Let’s talk",
-    // CLIENT TO CONFIRM: outcomes for every partner type
+    // CLIENT TO CONFIRM: what we offer in every sector
+    gainText: "For employers: people already trained in the language, safety and working culture of Italy. For institutes: a structured channel between your graduates and Italian employers.",
     types: {
-      institute: {
-        name: "Vocational or technical institute",
-        together: "Hands-on technical workshops in your country, delivered together and paired with our Italian, civic and safety modules.",
-        gain: "A structured channel between your graduates and Italian employers, and joint certification aligned with European skill standards.",
-      },
-      university: {
-        name: "University",
-        together: "Joint teacher training programmes, CLIL certifications in English, German and French, academic exchange and support with the recognition of qualifications.",
-        gain: "A wider academic presence in Europe, professional development for your faculty and accredited cross-border study pathways.",
-      },
-      language: {
-        name: "Language school or testing centre",
-        together: "Blended courses in Italian language and civic integration, using our Moodle platform and live teachers.",
-        gain: "Courses tied to concrete needs: verified Italian employment contracts and the requirements people must meet before departure.",
-      },
-      publisher: {
-        name: "Publisher or school network",
-        together: "We write, adapt and distribute modern, age-appropriate textbooks and digital materials together, in local languages.",
-        gain: "Up-to-date curricula, materials designed to keep students in school, and editorial innovation shared across partner territories.",
-      },
-      employer: {
-        name: "Employer or agency",
-        together: "Demand forecasting, pre-screening of candidates and structured onboarding through Art. 23 or Tirocini Formativi.",
-        gain: "Fewer obstacles in recruitment, with people already trained in the language, safety and working culture of Italy.",
-      },
+      construction: "We train workers for Italian building sites: practice at the partner school, Italian for the site and safety at work.",
+      healthcare: "We prepare healthcare and social care staff: practice at the partner school and Italian for talking with patients and colleagues. Where the law requires it, qualifications must also be recognised in Italy.",
+      engineering: "We train mechanical and electrical technicians: practice at the partner school, technical Italian and safety in workshops and plants.",
+      hospitality: "We train kitchen, dining room, bar and housekeeping staff: practice at the partner school, Italian for serving guests and safety at work.",
+      textile: "We train operators for textile companies: practice at the partner school, Italian for the shop floor and machine safety.",
+      agriculture: "We train farm workers: practice at the partner school, Italian for work in the fields and safety with vehicles and equipment.",
+      automotive: "We train car mechanics and auto electricians: practice at the partner school, Italian for the workshop and safety at work.",
+      solar: "We train solar panel installers: practice at the partner school, technical Italian and safety when working at height.",
+      welding: "We train welders: practice at the partner school, technical Italian and safe use of equipment.",
+      electrical: "We train electricians: practice at the partner school, technical Italian and electrical safety.",
+      elderly: "We prepare carers for older people: practice at the partner school and Italian for everyday life with a family.",
+      childcare: "We prepare babysitters: practice at the partner school, Italian for talking with children and parents, and safety at home.",
+      housekeeper: "We prepare executive housekeepers: practice at the partner school and Italian for organising the floors and talking with guests.",
+      domestic: "We prepare domestic workers: practice at the partner school, Italian for everyday life with a family and safety at home.",
     },
   },
   contact: {
-    title: "Let’s build a partnership.",
+    title: "Let’s build a great project together.",
     text: "Tell us who you are and what you have in mind. Bilateral agreements, joint classes and academic projects are all welcome.",
     address: "Address",
     phone: "Phone",
@@ -168,7 +166,8 @@ const en: Dict = {
       email: "Email",
       organisation: "Organisation",
       country: "Country",
-      partner: "Partner type",
+      partner: "Sector",
+      other: "Other",
       choose: "Choose",
       message: "Message",
       consentBefore: "I have read the ",
@@ -181,7 +180,7 @@ const en: Dict = {
         email: "Enter a valid email address, for example name@school.org.",
         organisation: "Enter the name of your organisation.",
         country: "Enter your country.",
-        partner: "Choose a partner type.",
+        partner: "Choose a sector.",
         message: "Write a message.",
         consent: "We need your consent to be able to answer you.",
       },
@@ -191,6 +190,7 @@ const en: Dict = {
     },
   },
   footer: { legal: "Legal", privacy: "Privacy", cookie: "Cookies" },
+  notFound: "This gateway does not exist.",
   legalPages: {
     privacy: "Privacy notice",
     cookie: "Cookie notice",

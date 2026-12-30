@@ -11,20 +11,20 @@ const it = {
     home: "Pitagora Cultura & Formazione, pagina iniziale",
     menu: "Menu",
     close: "Chiudi",
-    how: "Come funziona",
+    how: "Processo",
     programmes: "Programmi",
     sectors: "Settori",
     partners: "Collaborazioni",
-    contact: "Diventa partner",
+    contact: "Ricerca Lavoratori",
     otherLanguage: "English",
     pause: "Ferma le animazioni",
     play: "Riprendi le animazioni",
   },
   hero: {
-    title: ["La formazione", "è la porta."],
-    text: "Prepariamo le persone al lavoro in Italia prima dell’arrivo, e restiamo al loro fianco dopo.",
-    primary: "Diventa partner",
-    secondary: "Scopri come funziona",
+    title: ["La formazione", "è la porta", "di ingresso."],
+    text: "Formiamo i lavoratori per prepararli al lavoro in Italia prima dell’arrivo, affiancandoli nelle fasi successive.",
+    primary: "Ricerca Lavoratori",
+    secondary: "Processo",
   },
   theorem: {
     title: "Il teorema di Pitagora, applicato alle persone.",
@@ -32,36 +32,36 @@ const it = {
     beats: [
       { sign: "", name: "Formazione", text: "Sedici tessere: lingua italiana, educazione civica, sicurezza, competenze tecniche." },
       { sign: "+", name: "Lavoro", text: "Nove tessere: un fabbisogno reale, verificato presso le imprese italiane." },
-      { sign: "=", name: "Integrazione", text: "Venticinque tessere. Il quadrato grande si completa solo quando ci sono entrambe." },
+      { sign: "=", name: "Integrazione", text: "Venticinque tessere. Il quadrato grande si completa solo quando ci sono entrambi." },
     ],
     squared: "al quadrato",
   },
   gateway: {
-    title: "Quattro porte, una dopo l’altra.",
-    text: "Dal primo accordo con un istituto partner al lavoro quotidiano in Italia.",
+    title: "Quattro porte d’ingresso, una dopo l’altra.",
+    text: "Si parte da un accordo con un istituto professionale partner per raggiungere un risultato: la conquista di un posto di lavoro in Italia.",
     stages: [
       {
         title: "Mappatura della domanda e accordo",
-        text: "Individuiamo fabbisogni di personale verificati presso le imprese italiane e firmiamo con l’istituto partner un Memorandum of Understanding (MoU) o un accordo operativo. Il documento definisce i profili dei candidati, la dimensione delle classi e le responsabilità di ciascuno.",
+        text: "Individuiamo fabbisogni di personale verificati e indicati dalle imprese italiane e sottoscriviamo con l’istituto partner un Memorandum of Understanding (MoU) o un accordo operativo. Il documento definisce i profili dei candidati selezionati, il numero delle classi e i compiti di ciascuno.",
       },
       {
         title: "Selezione e formazione prima della partenza",
         // CLIENT TO CONFIRM: "docenti certificati"
-        text: "L’istituto partner segue con noi la selezione e la pratica sul posto. Noi teniamo online oltre 100 ore di italiano, educazione civica e sicurezza sul lavoro, con docenti certificati.",
+        text: "L’istituto partner segue con noi la selezione e le attività formative sul posto. Eroghiamo online oltre 100 ore di lezione tra italiano, educazione civica e sicurezza sul lavoro, con docenti certificati, mentre le attività di formazione professionale qualificante vengono svolte presso la scuola partner.",
       },
       {
         title: "Certificazione e ingresso legale",
-        // CLIENT TO CONFIRM: wording on Art. 23, internships and the role of the authorities
-        text: "Chi supera le valutazioni finali di lingua e di tecnica riceve un attestato di formazione. Con i datori di lavoro e gli esperti legali seguiamo poi la richiesta di autorizzazione, tramite Art. 23 o tirocinio. La decisione spetta alle autorità competenti.",
+        // CLIENT TO CONFIRM: certificate recognised in Italy and the EU; wording on Art. 23, internships and the role of the authorities
+        text: "Chi supera le valutazioni finali di lingua e di qualifica professionale riceve un attestato di formazione riconosciuto in Italia e nell’UE. In seguito alle richieste dei datori di lavoro, i candidati potranno ottenere il visto d’ingresso in Italia ex art. 23 o per tirocinio formativo. La decisione finale spetta alle autorità competenti.",
       },
       {
         title: "Arrivo e integrazione",
-        text: "Inserimento in azienda, tutoraggio, sostegno nella comunità e monitoraggio dopo l’arrivo, sia per chi lavora sia per chi accoglie.",
+        text: "Pitagora si occuperà dell’inserimento in azienda, del tutoraggio e delle attività burocratiche successive all’arrivo in Italia. L’azienda si occuperà della ricerca dell’alloggio.",
       },
     ],
   },
   flight: {
-    title: "Poi si parte, preparati.",
+    title: "Poi si parte, pronti per lavorare.",
     text: "Chi sale sull’aereo ha già studiato la lingua, le regole e la sicurezza sul lavoro. All’arrivo trova tutoraggio e sostegno nella comunità.",
     from: "Casa",
     to: "Italia",
@@ -70,46 +70,40 @@ const it = {
     title: "Che cosa fa Pitagora",
     immigrants: {
       name: "Pitagora for Immigrants",
-      lead: "Un ponte tra le imprese italiane che cercano personale e le persone che vogliono lavorare in Italia. La formazione si svolge nel Paese d’origine, prima della partenza.",
+      lead: "Siamo un ente di formazione di Monza: facciamo da ponte tra le imprese italiane che cercano personale e le persone che vogliono lavorare in Italia. La formazione si svolge nel Paese d’origine, prima della partenza.",
       facts: [
         {
           term: "Che cosa si studia",
           text: "Oltre 100 ore di italiano, educazione civica, diritti e doveri dei lavoratori e sicurezza sul lavoro. Si aggiungono moduli tecnici allineati all’Atlante delle Professioni.",
         },
         {
+          term: "Come si studia",
+          text: "Su una piattaforma Moodle sviluppata per noi: videolezioni programmate, manuali digitali, verifiche delle competenze e tutor dal vivo.",
+        },
+        {
           term: "Canali di ingresso",
           // CLIENT TO CONFIRM: legal routes
           text: "Lavoriamo con i canali previsti dalla legge italiana: Art. 23 (Decreto Cutro), Decreto Flussi e Tirocini Formativi.",
         },
-        {
-          term: "Come si studia",
-          text: "Su una piattaforma Moodle sviluppata per noi: videolezioni programmate, manuali digitali, verifiche delle competenze e tutor dal vivo.",
-        },
       ],
-      candidates: "Cerchi un percorso per te? Il portale dedicato è qui.",
-      link: "pitagoraforimmigrants.com",
-    },
-    teachers: {
-      name: "Formazione docenti e CLIL",
-      // CLIENT TO CONFIRM: CLIL certification and accreditation
-      text: "Percorsi di aggiornamento su misura per insegnanti, docenti universitari e reti di scuole: metodologie moderne, strumenti digitali per la classe, didattica inclusiva. I percorsi di certificazione CLIL insegnano a tenere la propria materia in un’altra lingua.",
-      languages: ["Inglese", "Tedesco", "Francese"],
-      languagesLabel: "Lingue dei percorsi CLIL",
+      gainsLabel: "Che cosa ottieni",
+      gains: {
+        // CLIENT TO CONFIRM: what candidates and companies are promised
+        worker: { term: "Se cerchi lavoro", text: "Lingua, sicurezza e competenze tecniche prima di partire, un attestato di formazione e un tutor dopo l’arrivo." },
+        company: { term: "Se cerchi personale", text: "Persone già formate nella lingua, nella sicurezza e nella cultura del lavoro in Italia, seguite nell’ingresso legale e nell’inserimento in azienda." },
+      },
+      link: "pitagoraindia.com",
     },
     materials: {
       name: "Materiali didattici nelle lingue locali",
       text: "I libri di testo nelle lingue locali spesso restano fermi a edizioni superate. Lavoriamo con dirigenti scolastici, direttori didattici ed editori perché gli studenti abbiano manuali e sussidi aggiornati, adatti alla loro età e scritti nella loro lingua.",
     },
-    corporate: {
-      name: "Formazione aziendale e crediti d’imposta",
-      // CLIENT TO CONFIRM: tax credit advisory wording
-      text: "Aiutiamo le imprese a individuare, maturare e recuperare i Crediti d’Imposta Formazione, mentre il personale acquisisce nuove competenze.",
-    },
   },
   sectors: {
-    title: "Sei settori, sei facce.",
-    text: "Scegli un settore e le tessere si mettono al lavoro. In ognuno formiamo le persone con moduli tecnici dedicati.",
-    close: "Chiudi il cubo",
+    title: "I nostri settori.",
+    text: "Scegli un settore o una professione. Per ognuno formiamo le persone con moduli tecnici dedicati.",
+    groups: ["Settori", "Altre professioni"],
+    rolesLabel: "Figure professionali",
     names: {
       construction: "Edilizia",
       healthcare: "Sanità e assistenza sociale",
@@ -117,45 +111,49 @@ const it = {
       hospitality: "Ospitalità e turismo",
       textile: "Industria tessile",
       agriculture: "Agricoltura",
+      automotive: "Autoriparazione ed elettrauto",
+      solar: "Installatori di pannelli fotovoltaici",
+      welding: "Saldatori",
+      electrical: "Elettricisti",
+      elderly: "Assistenza anziani e badanti",
+      childcare: "Assistenza all’infanzia (baby-sitting)",
+      housekeeper: "Governante (executive housekeeper)",
+      domestic: "Colf (collaboratrice familiare)",
+    },
+    roles: {
+      healthcare: ["Infermiere", "Fisioterapista", "Ostetrica", "OSS (Operatore Socio-Sanitario)", "OSA (Operatore Socio-Assistenziale)"],
+      hospitality: [
+        "Cuoco / Aiuto cuoco", "Pizzaiolo / Aiuto pizzaiolo", "Pasticcere / Aiuto pasticcere", "Cameriere di sala",
+        "Barista / Bartender", "Lavapiatti / Addetto al lavaggio", "Portiere di notte", "Cameriere ai piani / Addetto al servizio housekeeping",
+      ],
     },
   },
   partners: {
-    title: "Chi sei?",
-    text: "Scegli la tua organizzazione e guarda che cosa possiamo costruire insieme.",
+    title: "Scegli il tuo settore e scopri cosa possiamo costruire insieme.",
     together: "Che cosa facciamo insieme",
     gain: "Che cosa ottieni",
     cta: "Parliamone",
-    // CLIENT TO CONFIRM: outcomes for every partner type
+    // CLIENT TO CONFIRM: what we offer in every sector
+    gainText: "Per le imprese: persone già formate nella lingua, nella sicurezza e nella cultura del lavoro in Italia. Per gli istituti: un canale strutturato tra i diplomati e le imprese italiane.",
     types: {
-      institute: {
-        name: "Istituto tecnico o professionale",
-        together: "Laboratori tecnici pratici nel tuo Paese, tenuti insieme e abbinati ai nostri moduli di italiano, educazione civica e sicurezza.",
-        gain: "Un canale strutturato tra i tuoi diplomati e le imprese italiane, e una certificazione congiunta allineata agli standard europei delle competenze.",
-      },
-      university: {
-        name: "Università",
-        together: "Programmi congiunti di formazione docenti, certificazioni CLIL in inglese, tedesco e francese, scambi accademici e supporto al riconoscimento dei titoli.",
-        gain: "Una presenza accademica più ampia in Europa, l’aggiornamento del corpo docente e percorsi di studio transfrontalieri accreditati.",
-      },
-      language: {
-        name: "Scuola di lingue o centro d’esame",
-        together: "Corsi di italiano e di integrazione civica in modalità mista, con la nostra piattaforma Moodle e docenti dal vivo.",
-        gain: "Corsi legati a esigenze concrete: contratti di lavoro italiani verificati e requisiti richiesti prima della partenza.",
-      },
-      publisher: {
-        name: "Editore o rete di scuole",
-        together: "Scriviamo, adattiamo e distribuiamo insieme manuali e materiali digitali moderni, adatti all’età degli studenti e nelle lingue locali.",
-        gain: "Programmi di studio aggiornati, materiali pensati per tenere gli studenti a scuola e innovazione editoriale condivisa tra i territori partner.",
-      },
-      employer: {
-        name: "Impresa o agenzia",
-        together: "Previsione dei fabbisogni, preselezione dei candidati e inserimento strutturato tramite Art. 23 o Tirocini Formativi.",
-        gain: "Meno ostacoli nella ricerca di personale, con persone già formate nella lingua, nella sicurezza e nella cultura del lavoro in Italia.",
-      },
+      construction: "Formiamo operai per i cantieri italiani: pratica presso la scuola partner, italiano di cantiere e sicurezza sul lavoro.",
+      healthcare: "Prepariamo personale sanitario e socio-assistenziale: pratica presso la scuola partner e italiano per parlare con pazienti e colleghi. Dove la legge lo richiede, serve anche il riconoscimento del titolo in Italia.",
+      engineering: "Formiamo tecnici meccanici ed elettrici: pratica presso la scuola partner, italiano tecnico e sicurezza in officina e sugli impianti.",
+      hospitality: "Formiamo personale di cucina, sala, bar e piani: pratica presso la scuola partner, italiano per il servizio ai clienti e sicurezza sul lavoro.",
+      textile: "Formiamo operatori per le aziende tessili: pratica presso la scuola partner, italiano di reparto e sicurezza alle macchine.",
+      agriculture: "Formiamo lavoratori agricoli: pratica presso la scuola partner, italiano per il lavoro nei campi e sicurezza con mezzi e attrezzature.",
+      automotive: "Formiamo meccanici d’auto ed elettrauto: pratica presso la scuola partner, italiano d’officina e sicurezza sul lavoro.",
+      solar: "Formiamo installatori di pannelli fotovoltaici: pratica presso la scuola partner, italiano tecnico e sicurezza nei lavori in quota.",
+      welding: "Formiamo saldatori: pratica presso la scuola partner, italiano tecnico e sicurezza nell’uso delle attrezzature.",
+      electrical: "Formiamo elettricisti: pratica presso la scuola partner, italiano tecnico e sicurezza nei lavori elettrici.",
+      elderly: "Prepariamo badanti e assistenti per gli anziani: pratica presso la scuola partner e italiano per la vita di ogni giorno in famiglia.",
+      childcare: "Prepariamo baby-sitter: pratica presso la scuola partner, italiano per parlare con bambini e genitori e sicurezza in casa.",
+      housekeeper: "Prepariamo governanti: pratica presso la scuola partner e italiano per organizzare il lavoro ai piani e parlare con gli ospiti.",
+      domestic: "Prepariamo colf: pratica presso la scuola partner, italiano per la vita di ogni giorno in famiglia e sicurezza in casa.",
     },
   },
   contact: {
-    title: "Costruiamo una collaborazione.",
+    title: "Costruiamo insieme un grande progetto.",
     text: "Raccontaci chi sei e che cosa hai in mente. Accordi bilaterali, classi congiunte e progetti accademici sono i benvenuti.",
     address: "Indirizzo",
     phone: "Telefono",
@@ -166,7 +164,8 @@ const it = {
       email: "Email",
       organisation: "Organizzazione",
       country: "Paese",
-      partner: "Tipo di partner",
+      partner: "Settore",
+      other: "Altro",
       choose: "Scegli",
       message: "Messaggio",
       consentBefore: "Ho letto l’",
@@ -179,7 +178,7 @@ const it = {
         email: "Scrivi un indirizzo email valido, per esempio nome@scuola.it.",
         organisation: "Scrivi il nome della tua organizzazione.",
         country: "Scrivi il tuo Paese.",
-        partner: "Scegli il tipo di partner.",
+        partner: "Scegli il settore.",
         message: "Scrivi un messaggio.",
         consent: "Serve il tuo consenso per poterti rispondere.",
       },
@@ -189,6 +188,7 @@ const it = {
     },
   },
   footer: { legal: "Note legali", privacy: "Privacy", cookie: "Cookie" },
+  notFound: "Questa porta non esiste.",
   legalPages: {
     privacy: "Informativa sulla privacy",
     cookie: "Informativa sui cookie",

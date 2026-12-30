@@ -2,7 +2,7 @@ import { formations as f, GATE_STEP } from "./index.ts";
 import { reliefs } from "./reliefs.ts";
 import type { Sector } from "./sectors.ts";
 import { renderSvg } from "./svg.ts";
-import { cubeView, lavoro, SECTOR_FRAME, sectorStill, sectorViews, views } from "./views.ts";
+import { lavoro, SECTOR_FRAME, sectorStill, sectorViews, views } from "./views.ts";
 
 const tilt = { yaw: -16, pitch: 12 };
 const framed = { frame: SECTOR_FRAME, centred: true };
@@ -16,7 +16,7 @@ export const stills = {
   lavoro: renderSvg(f.equation, { ...tilt, only: lavoro, deep: lavoro, frame: 3.6, shadow: "wall" }),
   integrazione: renderSvg(f.square, { ...tilt, deep: lavoro, frame: 5.6, shadow: "wall" }),
   gateway: renderSvg(f.gateway, { eye: 11, face: "#8cc46b", daylight: [2, -3 * GATE_STEP - 2] }),
-  cube: renderSvg(f.cube, { ...cubeView, ...framed }),
+  cube: renderSvg(f.cube, { yaw: -38, pitch: 26, shadow: "floor", ...framed }),
   ...each(sectorViews, "sector-", (v, name: Sector) => renderSvg(sectorStill(name), { ...v, ...framed })),
   ...reliefs,
 };

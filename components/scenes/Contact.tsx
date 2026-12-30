@@ -1,13 +1,13 @@
-import { company, href, type Dict, type Lang } from "@/locales";
+import { company, lang, t } from "@/locales";
 import { LOGO_CENTRE, LOGO_UNIT } from "@/formations";
 import { ContactForm } from "../ContactForm";
 import { Logo } from "../Logo";
 
 const LOGO_SLOT = JSON.stringify({ across: 313 / LOGO_UNIT, origin: [(LOGO_CENTRE[0] - 37) / 313, (LOGO_CENTRE[1] - 119) / 274] });
 
-export function Contact({ t, lang }: { t: Dict; lang: Lang }) {
+export function Contact() {
   const c = t.contact;
-  const partners = Object.entries(t.partners.types).map(([value, { name }]) => [value, name] as const);
+  const partners = [...Object.entries(t.sectors.names), ["other", c.form.other] as const];
   return (
     <section id="contatti" className="wrap grid-345 gap-y-14 py-28 lg:py-48">
       <div className="lg:col-span-5">
@@ -18,15 +18,15 @@ export function Contact({ t, lang }: { t: Dict; lang: Lang }) {
           <dt className="font-semibold text-ink">{c.address}</dt>
           <dd className="-mt-3 sm:mt-0">{company.street}, {company.city}</dd>
           <dt className="font-semibold text-ink">{c.phone}</dt>
-          <dd className="-mt-3 sm:mt-0"><a className="link" href={`tel:${company.phone.replaceAll(" ", "")}`}>{company.phone}</a></dd>
+          <dd className="-mt-3 sm:mt-0">{company.phones.map((n) => <a key={n} className="link block w-fit" href={`tel:${n.replaceAll(" ", "")}`}>{n}</a>)}</dd>
           <dt className="font-semibold text-ink">{c.email}</dt>
-          <dd className="-mt-3 wrap-anywhere sm:mt-0"><a className="link" href={`mailto:${company.email}`}>{company.email}</a></dd>
+          <dd className="-mt-3 wrap-anywhere sm:mt-0">{company.emails.map((e) => <a key={e} className="link block w-fit" href={`mailto:${e}`}>{e}</a>)}</dd>
           <dt className="font-semibold text-ink">{c.pec}</dt>
           <dd className="-mt-3 wrap-anywhere sm:mt-0"><a className="link" href={`mailto:${company.pec}`}>{company.pec}</a></dd>
         </dl>
       </div>
       <div className="lg:col-span-6 lg:col-start-7">
-        <ContactForm t={c.form} partners={partners} privacy={href(lang, "/privacy")} email={company.email} lang={lang} />
+        <ContactForm t={c.form} partners={partners} privacy="/privacy" email={company.email} lang={lang} />
       </div>
     </section>
   );
