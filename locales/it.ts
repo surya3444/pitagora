@@ -152,6 +152,22 @@ const it = {
       domestic: "Prepariamo colf: pratica presso la scuola partner, italiano per la vita di ogni giorno in famiglia e sicurezza in casa.",
     },
   },
+  // CLIENT TO CONFIRM: drafts of the founder's and the director's words, to be approved by each of them
+  founder: {
+    title: "Il messaggio del fondatore",
+    lead: "Chi parte per lavorare in Italia ci affida una parte della propria vita.",
+    text: [
+      "Per questo cominciamo molto prima del viaggio. Nelle scuole partner si studiano l’italiano, le regole del Paese e la sicurezza sul lavoro, e si impara il mestiere che si andrà a fare.",
+      "Alle imprese italiane dobbiamo la stessa cura: persone selezionate, preparate e seguite anche dopo l’arrivo. Per me Pitagora è questo: un ponte che si attraversa insieme.",
+    ],
+    role: "Fondatore",
+    director: {
+      title: "Le parole del direttore",
+      lead: "Chi si prepara bene arriva con sicurezza.",
+      text: "Il nostro compito è far incontrare persone, scuole partner e imprese. A chi studia con noi dico di prendere sul serio la lingua: serve dal primo giorno, in cantiere, in corsia o in cucina. Al resto lavoriamo insieme, fino all’arrivo e anche dopo.",
+      role: "Direttore",
+    },
+  },
   contact: {
     title: "Costruiamo insieme un grande progetto.",
     text: "Raccontaci chi sei e che cosa hai in mente. Accordi bilaterali, classi congiunte e progetti accademici sono i benvenuti.",

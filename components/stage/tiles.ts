@@ -121,6 +121,23 @@ const tileMaterial = () => new ShaderMaterial({
     const vec3 shade = vec3(38.0, 80.0, 15.0) / 255.0;
     const vec3 flagGreen = vec3(0.0, 0.573, 0.275), flagRed = vec3(0.808, 0.169, 0.216);
 
+    // ITALIA in straight strokes, one unit high. x runs along the word, which is WORD wide.
+    const float WORD = 5.24;
+    float stroke(vec2 p, vec2 a, vec2 b) {
+      vec2 d = normalize(b - a), q = p - a;
+      return max(abs(q.x * d.y - q.y * d.x) - 0.12, max(-dot(q, d), dot(p - b, d)));
+    }
+    float letterA(vec2 p) {
+      p.x = abs(p.x - 0.48);
+      return min(stroke(p, vec2(0.39, -0.3), vec2(-0.03, 1.3)), max(abs(p.y - 0.3) - 0.1, p.x - 0.3));
+    }
+    float italia(vec2 p) {
+      float i = min(abs(p.x - 0.12), abs(p.x - 3.94)) - 0.12;
+      float t = min(abs(p.x - 0.9) - 0.12, max(0.78 - p.y, abs(p.x - 0.9) - 0.4));
+      float l = min(abs(p.x - 2.9) - 0.12, max(p.y - 0.22, abs(p.x - 3.1) - 0.32));
+      return max(min(min(i, t), min(l, min(letterA(p - vec2(1.5, 0.0)), letterA(p - vec2(4.28, 0.0))))), abs(p.y - 0.5) - 0.5);
+    }
+
     float sunshine() {
       if (sunlit <= 0.0) return 1.0;
       float s = 0.0;
@@ -159,11 +176,16 @@ const tileMaterial = () => new ShaderMaterial({
         vec3 base = vPaint.rgb;
         float gloss = 1.0;
         if (vKind > 0.5 && vKind < 1.5) {
-          // Three cabin windows on each ring, and a green, white and red line under them.
-          vec2 w = vec2(abs(fract((vSpot.x * 0.5 + 0.5) * 3.0) - 0.5) * 0.4, vSpot.y - 0.2);
+          // Three cabin windows on each ring, a green, white and red line under them, and the name above.
+          vec2 w = vec2(abs(fract((vSpot.x * 0.5 + 0.5) * 3.0) - 0.5) * 0.4, vSpot.y - 0.08);
           float glass = 1.0 - smoothstep(0.05, 0.075, length(w * vec2(1.0, 0.62)));
           float line = smoothstep(0.045, 0.03, abs(vSpot.y + 0.13)), line2 = smoothstep(0.045, 0.03, abs(vSpot.y + 0.31));
           base = mix(mix(mix(base, flagGreen, line), flagRed, line2), vec3(0.12, 0.17, 0.22), glass);
+          // Along the fuselage in tiles, and around it: the word reads from tail to nose on the left side, from nose to tail on the right.
+          float id = vPiece.x + 5.0 * vPiece.y, along = -2.5 + 1.2 * (id - 1.5 + vSpot.x * 0.5), side = sign(vSpot.z);
+          vec2 at = vec2((along - 1.25) * side, asin(clamp(vSpot.y, -1.0, 1.0)) * 0.6 - 0.15) / 0.5;
+          float ink = italia(at + vec2(WORD * 0.5, 0.0));
+          if (id > 1.5 && id < 6.5) base = mix(base, flagGreen * 0.8, smoothstep(0.02, -0.02, ink));
         } else if (vKind > 1.5 && vKind < 2.5) {
           float x = vSpot.x * 0.5 + 0.5, y = vSpot.y;
           float pane = smoothstep(0.02, 0.05, x) * smoothstep(0.42, 0.38, x + (0.62 - y) * 0.25) * smoothstep(0.3, 0.34, y) * smoothstep(0.72, 0.68, y);

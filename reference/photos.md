@@ -1,10 +1,12 @@
 # Photos on the site
 
-All are free for commercial use without credit: CC0 (public domain dedication), the Burst licence (https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved: do not resell the pictures themselves), or MIT for the walking figure on the bridge. They are stock pictures, not Pitagora's own, and show nobody from Pitagora: replace them with real ones when available.
+All are free for commercial use without credit: CC0 (public domain dedication), the Burst licence (https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved: do not resell the pictures themselves), or MIT for the walking figure on the bridge. Except for the founder and the director, they are stock pictures and show nobody from Pitagora: replace them with real ones when available.
 
 Files are in `public/photos`. The sector photos are all 3:2 and graded alike: `<name>-2880.avif`, `<name>-1440.avif`, and `<name>-depth.webp`, a small map of what is near (white) and far (black), made with Depth Anything V2 Small. It gives the picture depth when the pointer moves; without a new map, a new photo would bend in the wrong places. Which part stays in view on phones: `components/focus.ts`. In the welding photo a brand name is taken off the helmet.
 
 `materials` is the shelf the 3D books go into: their places are in `formations/live.ts`. `materials-still` is the finished picture for visitors without 3D.
+
+`founder` and `director` are Pitagora's own portraits (originals in `company files`): cut out, black and white, one light for both; the faces are not retouched.
 
 No longer used on the site: `corporate`, `milan`, `teachers`, and the `-1400`, `-960` and `-700` files.
 

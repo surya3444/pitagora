@@ -185,6 +185,23 @@ test("every photo loads, and the sky opens behind the plane", async ({ page }) =
   expect(missing).toEqual([]);
 });
 
+for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } }))
+  test(`the founder's message shows both portraits in front of the tiles on ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page);
+    const section = page.locator("#messaggio");
+    await expect(section.getByRole("heading")).toHaveText([t.founder.title, t.founder.director.title]);
+    for (const person of ["Avv. Vincenzo Chirolli", "Dott. Mag. Raavi Prabhukumar"]) {
+      const portrait = section.getByRole("img", { name: person });
+      await portrait.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect.poll(() => portrait.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(200);
+      await expect(section.getByText(person)).toBeVisible();
+    }
+    // The words never run under the founder's face.
+    const words = (await section.locator("blockquote").first().boundingBox())!, face = (await section.locator(".founder-wall").boundingBox())!;
+    expect(words.x + words.width <= face.x || words.y >= face.y + face.height).toBe(true);
+  });
+
 test("sectors work as pictures without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("http://localhost:3210/");

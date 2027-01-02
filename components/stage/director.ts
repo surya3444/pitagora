@@ -437,6 +437,8 @@ export function createDirector(scroll: Lenis, canvas: HTMLElement) {
       });
     }
     if (s.name === "sectors") return photoScene(out, s);
+    // A wall behind the founder, with a slow wave running through it.
+    if (s.name === "founder") return void compose(out, f.square, { ...slotPose(s), yaw: -16 + yaw.x + sway(1), pitch: 12 + pitch.x, fov: 14, tone: tinted, lift: (i) => { const [x, y] = f.square[i]!.position; return 0.32 * (1 + sin(clock * 0.9 - x * 0.7 + y * 0.5)); } });
     shelves(out, s);
   };
 

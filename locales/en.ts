@@ -154,6 +154,22 @@ const en: Dict = {
       domestic: "We prepare domestic workers: practice at the partner school, Italian for everyday life with a family and safety at home.",
     },
   },
+  // CLIENT TO CONFIRM: drafts of the founder's and the director's words, to be approved by each of them
+  founder: {
+    title: "The founder’s message",
+    lead: "Anyone who leaves home to work in Italy entrusts us with a part of their life.",
+    text: [
+      "That is why we start long before the journey. At our partner schools, people study Italian, the rules of the country and safety at work, and they learn the trade they are going to practise.",
+      "We owe Italian companies the same care: people who are selected, prepared and supported after they arrive, too. To me, Pitagora is a bridge we cross together.",
+    ],
+    role: "Founder",
+    director: {
+      title: "The director’s words",
+      lead: "People who prepare well arrive with confidence.",
+      text: "Our job is to bring people, partner schools and companies together. To everyone who studies with us I say: take the language seriously. You will need it from the first day, on the building site, on the ward or in the kitchen. We work on the rest together, until you arrive and afterwards too.",
+      role: "Director",
+    },
+  },
   contact: {
     title: "Let’s build a great project together.",
     text: "Tell us who you are and what you have in mind. Bilateral agreements, joint classes and academic projects are all welcome.",
